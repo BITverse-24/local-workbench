@@ -241,7 +241,7 @@ export class RunManager {
     private readonly engineOptions: { agentV3Preview?: boolean } = {},
   ) {
     if (this.engineOptions.agentV3Preview === undefined) {
-      this.engineOptions.agentV3Preview = process.env.WORKBENCH_AGENT_V2 !== "true";
+      this.engineOptions.agentV3Preview = true;
     }
     const publish = this.emit;
     this.emit = event => {
@@ -462,7 +462,7 @@ export class RunManager {
     if(text.length>8000 || (!text.trim()&&!input.attachmentToken&&!input.attachmentTokens?.length)) throw new Error("Invalid run input.");
     const root=mode==="agent"&&this.harness?.isWorkspaceActive()?this.harness.requireActiveWorkspace().root:undefined;
     if(mode==="agent"&&(!root||!existsSync(root)||!statSync(root).isDirectory()))throw new Error("Agent requires an active workspace.");
-    if(process.env[`WORKBENCH_${mode.toUpperCase()}_ENGINE`]==="false" || (mode==="agent"&&!this.engineOptions.agentV3Preview&&process.env.WORKBENCH_AGENT_V2==="false"))throw new Error(`${mode} engine is unavailable.`);
+    if(process.env[`WORKBENCH_${mode.toUpperCase()}_ENGINE`]==="false")throw new Error(`${mode} engine is unavailable.`);
     const requested=[...new Set(input.attachmentTokens??(input.attachmentToken?[input.attachmentToken]:[]))].map(id=>this.attachment(id));
     const references = input.workspaceReferences ?? (input.workspaceIdentity ? parseWorkspaceMentions(text) : []);
     if (references.length > 20) throw new Error("Select at most 20 workspace references.");

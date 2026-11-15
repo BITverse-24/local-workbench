@@ -204,8 +204,8 @@ export function validateAndNormalizeIntent(
       const type = ["docx", "xlsx", "pptx", "csv", "pdf", "md", "json"].includes(extension) ? extension : "file";
       const existing = Array.isArray(value.expectedDeliverables) && value.expectedDeliverables.length === 1 ? value.expectedDeliverables[0] : {};
       value = { ...value,
-        requestedAction: value.requestedAction === "explain" ? "draft" : value.requestedAction,
-        responseMode: value.responseMode === "chat" ? "chat_and_files" : value.responseMode,
+        ...(value.requestedAction === "explain" ? { requestedAction: "draft" } : {}),
+        ...(value.responseMode === "chat" ? { responseMode: "chat_and_files" } : {}),
         expectedDeliverables: [{ ...existing, filename: outputName[1], filenameRequired: true, type }] };
     }
     const requestedFormat = context.userPrompt.match(/\b(?:as|in|into|to|create|generate|export|make)\s+(?:an?\s+)?(word|docx|excel|xlsx|powerpoint|pptx|presentation|slide\s+deck|csv|json|pdf|markdown|md)\b|\b(word|docx|excel|xlsx|powerpoint|pptx|csv|json|pdf|markdown|md)\s+(?:artifacts?|files?|documents?|reports?|workbooks?|spreadsheets?|presentations?|decks?)\b/i);

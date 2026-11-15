@@ -35,7 +35,7 @@ describe('Atomic schema upgrades', () => {
     after.close();
     const upgraded=initDb(filename);
     expect(upgraded.prepare("SELECT prompt FROM confirmations WHERE action_id='approval'").get()).toEqual({prompt:'Saved approval'});
-    expect(upgraded.prepare("SELECT value FROM kv_meta WHERE key='schema_version'").get()).toEqual({value:'3'});
+    expect(upgraded.prepare("SELECT value FROM kv_meta WHERE key='schema_version'").get()).toEqual({value:'4'});
     expect(upgraded.pragma('foreign_keys',{simple:true})).toBe(1);
     expect(upgraded.pragma('foreign_key_check')).toEqual([]);
     expect(upgraded.prepare("SELECT sql FROM sqlite_master WHERE name='confirmations'").get()).toMatchObject({sql:expect.stringContaining('uncontained_python')});

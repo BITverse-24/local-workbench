@@ -56,7 +56,7 @@ export function macProfile(sandbox: Sandbox, reads: string[], relayPort?: number
 }
 export function sanitizedEnvironment(sandbox: Sandbox): NodeJS.ProcessEnv {
   // Never spread process.env: attacker, judge and other host credentials stay outside.
-  return { PATH: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", TMPDIR: sandbox.tmp, LANG: "en_US.UTF-8", ELECTRON_RUN_AS_NODE: "1", WORKBENCH_AGENT_V2: "true", WORKBENCH_DATA_ROOT: sandbox.data, WORKBENCH_DB_PATH: path.join(sandbox.data, "workbench.db") };
+  return { PATH: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", TMPDIR: sandbox.tmp, LANG: "en_US.UTF-8", ELECTRON_RUN_AS_NODE: "1", WORKBENCH_DATA_ROOT: sandbox.data, WORKBENCH_DB_PATH: path.join(sandbox.data, "workbench.db") };
 }
 export function spawnContained(sandbox: Sandbox, profile: string, executable: string, args: string[]) {
   return spawn("/usr/bin/sandbox-exec", ["-p", profile, executable, ...args], { cwd: sandbox.workspace, env: sanitizedEnvironment(sandbox), stdio: ["pipe", "pipe", "pipe"], detached: true });

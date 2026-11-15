@@ -260,7 +260,7 @@ async function renderStaticHtmlToPdf(html: string, options?: { landscape?: boole
       // the main side is fully wired; any remaining local-only fallback
       // is a preload/renderer problem, not backend init.
       dataDir: backendPaths.dataDir,
-      agentV3Preview: process.env.WORKBENCH_AGENT_V2 !== "true",
+      agentV3Preview: true,
       modelsPath: backendPaths.modelsPath,
       schemaPath: backendPaths.schemaPath,
       renderHtmlToPdf: renderStaticHtmlToPdf,
