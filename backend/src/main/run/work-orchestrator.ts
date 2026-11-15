@@ -27,6 +27,7 @@ import { parseFileIndependently, type ParsedFile } from '../tools/file-worker.js
 import { mandatoryVerificationSatisfied, nextVerificationAction, recordVerificationEvidence, recordVerificationTermination } from './verification-controller.js';
 import { runScriptVerification } from './work-exec/work-sandbox.js';
 import { extractEmbeddedToolCalls } from '../gateway/model-gateway.js';
+import { buildContactSheets, rasterizePresentationSlides, reviewDeckWithVision, type SlideVisionReviewResult } from './slide-review.js';
 
 const WORK_REVIEW_VERSION = 'work-review-v4';
 class WorkReviewStopped extends Error {}
@@ -112,6 +113,41 @@ export async function validateWorkArtifacts(context:ToolExecutionContext, review
       if (data.formulas) throw new Error('XLSX v1 supports tables. Formula cells are unsupported.');
       parsed.set(artifact.filename,{artifactId:artifact.artifact_id,data});
       add(`independent:${artifact.artifact_id}`,`Read saved ${artifact.filename}`,'passed','The independent reader parsed the saved output.',artifact.artifact_id,required);
+      const ext = path.extname(artifact.filename).slice(1).toLowerCase();
+      if (ext === 'pptx' || ext === 'pdf') {
+        const cachePath = resolveRunPath(context.runId, `intermediate/${artifact.artifact_id}.vision.json`, 'intermediate');
+        let review: SlideVisionReviewResult | undefined;
+        if (existsSync(cachePath)) {
+          try { review = JSON.parse(readFileSync(cachePath, 'utf8')) as SlideVisionReviewResult; } catch {}
+        }
+        if (!review) {
+          const artRef = artifactRef(context.runId, ext as 'pptx' | 'pdf', artifact.filename, artifact.relative_path);
+          artRef.artifactId = artifact.artifact_id;
+          const { pngBuffers } = await rasterizePresentationSlides(context.runId, artRef);
+          const sheets = await buildContactSheets(pngBuffers);
+          review = await reviewDeckWithVision(context.runId, context.gateway, sheets);
+          try { writeRunFile(context.runId, 'intermediate', `${artifact.artifact_id}.vision.json`, JSON.stringify(review), true); } catch {}
+        }
+        if (!review.pass && review.issues.length > 0) {
+          add(
+            `visual:${artifact.artifact_id}`,
+            `Visual layout review for ${artifact.filename}`,
+            'failed',
+            `Fix visual layout issues detected by Vision review and regenerate ${artifact.filename}: ${JSON.stringify(review.issues)}`,
+            artifact.artifact_id,
+            required,
+          );
+        } else {
+          add(
+            `visual:${artifact.artifact_id}`,
+            `Visual layout review for ${artifact.filename}`,
+            'passed',
+            review.skipped ? `Visual review skipped (${review.reason ?? 'unconfigured'}).` : 'All slides passed visual inspection.',
+            artifact.artifact_id,
+            required,
+          );
+        }
+      }
     } catch(error) { assertRuntimeActive(); add(`independent:${artifact.artifact_id}`,`Read saved ${artifact.filename}`,'failed',String(error),artifact.artifact_id,required); }
   }
   for (const requirement of contract.acceptance.artifactChecks??[]) {
