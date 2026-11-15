@@ -57,7 +57,9 @@ export {
   type OnboardingChannel,
 } from "./ipc/channels.js";
 export { HarnessManager, type WorkspaceEvent } from "./harness/harness-manager.js";
+import { setHtmlRendererHooks, type HtmlPdfOptions } from "./run/html-renderer.js";
 export { registerKnowledgeBaseHandlers } from "./ipc/handlers.js";
+export { setHtmlRendererHooks, type HtmlPdfOptions } from "./run/html-renderer.js";
 export { registerOnboardingHandlers, restoreSavedModelConfig } from "./ipc/handlers.js";
 export { RAGService } from "./rag/rag-service.js";
 export { RAGGroundingProvider } from "./grounding/rag-grounding-provider.js";
@@ -72,6 +74,7 @@ export interface BackendConfig {
     model: string;
     apiKey?: string;
   };
+  renderHtmlToPdf?: (html: string, options?: HtmlPdfOptions) => Promise<Buffer>;
 }
 
 export type BackendInstance = RunManager & {
@@ -92,6 +95,9 @@ export function initBackend(
     setDataDir(config.dataDir);
     configureModels({ modelsPath: config.modelsPath });
     configurePersistence({ dataDir: config.dataDir, schemaPath: config.schemaPath });
+    if (config.renderHtmlToPdf) {
+      setHtmlRendererHooks({ renderHtmlToPdf: config.renderHtmlToPdf });
+    }
   }
   initDb();
   reconcileInterruptedExecutions();
