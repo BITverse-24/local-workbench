@@ -717,10 +717,30 @@ export class RunManager {
       }
     } catch {}
 
+    let previewSlides: Array<{ index: number; dataUrl: string }> | undefined;
+    if (row.kind === "pptx" || row.kind === "pdf") {
+      try {
+        const previewDir = resolveRunPath(runId, `output/.previews/${row.artifactId}`, "output");
+        if (existsSync(previewDir)) {
+          const files = readdirSync(previewDir)
+            .filter((f) => /^slide-\d+\.png$/i.test(f))
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+            .slice(0, 24);
+          if (files.length > 0) {
+            previewSlides = files.map((f, idx) => ({
+              index: idx + 1,
+              dataUrl: `data:image/png;base64,${readFileSync(path.join(previewDir, f)).toString("base64")}`,
+            }));
+          }
+        }
+      } catch {}
+    }
+
     return {
       ...row,
       content,
       isBinary,
+      ...(previewSlides ? { previewSlides } : {}),
     };
   }
   async health(): Promise<ModelHealth[]> {

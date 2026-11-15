@@ -17,6 +17,7 @@ import { requestBase } from "../gateway/model-gateway.js";
 import { executePython } from "./python.js";
 import { buildPythonBehaviorValidationRunner, buildPythonReturnValidationRunner } from "./python-contract.js";
 import { generateDocx, generatePdfFromHtml, generatePptx, generateXlsxFromContent, verifyArtifactFile } from "./artifacts.js";
+import { rasterizePresentationSlides } from "../run/slide-review.js";
 import { resolveRunPath, writeRunFile, artifactRef, dataRoot, absoluteDataPath, createRunDirectories } from "../run/filesystem.js";
 import { extractContentArg, extractPathArg, findFileInRunDirectories } from "./workspace-tools.js";
 import type {
@@ -909,9 +910,17 @@ export const generateDeliverableTool: AgentTool = {
       artifacts.push(art);
     } else if (type === "pptx") {
       const { artifact } = await generatePptx(context.runId, content, filename, title);
+      try {
+        const { previewSlides } = await rasterizePresentationSlides(context.runId, artifact);
+        if (previewSlides.length > 0) artifact.previewSlides = previewSlides;
+      } catch {}
       artifacts.push(artifact);
     } else if (type === "pdf") {
       const art = await generatePdfFromHtml(context.runId, content, filename, title);
+      try {
+        const { previewSlides } = await rasterizePresentationSlides(context.runId, art);
+        if (previewSlides.length > 0) art.previewSlides = previewSlides;
+      } catch {}
       artifacts.push(art);
     } else {
       createRunDirectories(context.runId);

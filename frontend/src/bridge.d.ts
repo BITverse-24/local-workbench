@@ -74,6 +74,7 @@ interface ArtifactRef {
   isBinary?: boolean;
   verified?: boolean;
   verificationDetails?: Record<string, unknown>;
+  previewSlides?: Array<{ index: number; dataUrl: string }>;
 }
 
 interface PendingAction {
