@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, it, expect, afterEach, vi } from "vitest";
@@ -15,6 +15,13 @@ import type { ModelRegistryEntry } from "../src/shared/contracts.js";
 
 const LIVE = process.env.RUN_LIVE_PPT_TESTS === "1";
 const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY;
+const KEEP_PPT_OUT_DIR = process.env.KEEP_PPT_OUT_DIR;
+
+function maybeSaveArtifact(relativePath: string, filename: string): void {
+  if (!KEEP_PPT_OUT_DIR) return;
+  mkdirSync(KEEP_PPT_OUT_DIR, { recursive: true });
+  copyFileSync(absoluteDataPath(relativePath), path.join(KEEP_PPT_OUT_DIR, filename));
+}
 
 describe.skipIf(!LIVE)("Live PPT & Presentation Workflows (LM Studio + OpenRouter)", () => {
   const tempDirs: string[] = [];
@@ -92,6 +99,7 @@ describe.skipIf(!LIVE)("Live PPT & Presentation Workflows (LM Studio + OpenRoute
       }
       expect(rows.some((r) => r.filename.endsWith(".pptx"))).toBe(true);
       const pptxRow = rows.find((r) => r.filename.endsWith(".pptx"))!;
+      maybeSaveArtifact(pptxRow.relative_path, pptxRow.filename);
       const parsed = await parseFileIndependently(absoluteDataPath(pptxRow.relative_path), "pptx");
       expect(parsed.pages && parsed.pages.length).toBeGreaterThanOrEqual(3);
       expect(parsed.text).toContain("Q3");
@@ -132,7 +140,7 @@ describe.skipIf(!LIVE)("Live PPT & Presentation Workflows (LM Studio + OpenRoute
         id: "openrouter-particle",
         runtime: "llama-server",
         baseUrl: "https://openrouter.ai/api/v1",
-        model: "particle-ai/particle-1:free",
+        model: process.env.OPENROUTER_MODEL ?? "particle-ai/particle-1:free",
         apiKeyEnv: "OPENROUTER_API_KEY",
         capabilities: ["text", "structured-output", "code-generation"],
         taskTypes: ["draft", "code"],
@@ -174,6 +182,7 @@ describe.skipIf(!LIVE)("Live PPT & Presentation Workflows (LM Studio + OpenRoute
       }
       expect(rows.some((r) => r.filename.endsWith(".pptx"))).toBe(true);
       const pptxRow = rows.find((r) => r.filename.endsWith(".pptx"))!;
+      maybeSaveArtifact(pptxRow.relative_path, pptxRow.filename);
       const parsed = await parseFileIndependently(absoluteDataPath(pptxRow.relative_path), "pptx");
       expect(parsed.pages && parsed.pages.length).toBeGreaterThanOrEqual(4);
       expect(parsed.text).toContain("FY26 Platform Modernization");
@@ -199,7 +208,7 @@ describe.skipIf(!LIVE)("Live PPT & Presentation Workflows (LM Studio + OpenRoute
         id: "openrouter-particle",
         runtime: "llama-server",
         baseUrl: "https://openrouter.ai/api/v1",
-        model: "particle-ai/particle-1:free",
+        model: process.env.OPENROUTER_MODEL ?? "particle-ai/particle-1:free",
         apiKeyEnv: "OPENROUTER_API_KEY",
         capabilities: ["text", "structured-output", "code-generation"],
         taskTypes: ["draft", "code"],
@@ -242,6 +251,7 @@ describe.skipIf(!LIVE)("Live PPT & Presentation Workflows (LM Studio + OpenRoute
 
       expect(rows.some((r) => r.filename.endsWith(".pptx"))).toBe(true);
       const pptxRow = rows.find((r) => r.filename.endsWith(".pptx"))!;
+      maybeSaveArtifact(pptxRow.relative_path, pptxRow.filename);
       const parsed = await parseFileIndependently(absoluteDataPath(pptxRow.relative_path), "pptx");
       expect(parsed.pages && parsed.pages.length).toBeGreaterThanOrEqual(5);
       expect(parsed.text).toContain("FY26 Regional Revenue Review");

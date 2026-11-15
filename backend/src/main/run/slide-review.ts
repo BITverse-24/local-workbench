@@ -273,7 +273,7 @@ export async function reviewDeckWithVision(
       maxTokens: 1024,
       temperature: 0,
       systemPrompt:
-        "You are a presentation visual QA reviewer. Inspect the 2x2 slide contact sheet image. Each quadrant is labeled 'Slide N'. Check for text overflow/clipping, overlapping elements, illegible contrast, empty slides, or broken tables. Respond ONLY with compact JSON: {\"pass\": boolean, \"issues\": [{\"slideIndex\": number, \"issue\": string}]}. If all slides look clean and legible, return {\"pass\": true, \"issues\": []}.",
+        "You are a presentation visual QA reviewer. Inspect the 2x2 slide contact sheet image. Each quadrant is labeled 'Slide N'. Check for: (1) text overflow, clipping, or overlapping elements; (2) illegible contrast or broken tables/charts; (3) severe layout imbalance where >60% of a content slide is dead empty space with tiny huddled text. Do NOT nitpick minor margins or valid title/section divider slides. Respond ONLY with compact JSON: {\"pass\": boolean, \"issues\": [{\"slideIndex\": number, \"issue\": string}]}. If all slides look clean, balanced, and legible, return {\"pass\": true, \"issues\": []}.",
       userPrompt: `Inspect slides ${sheet.slideNumbers.join(", ")} in this 2x2 contact sheet and report any visual layout defects.`,
       attachment: {
         attachmentId: randomUUID(),
