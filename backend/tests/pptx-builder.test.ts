@@ -9,6 +9,7 @@ import {
   paginateSlideDeck,
   buildPptxBuffer,
   renderSlideSpecToHtml,
+  splitLeadIn,
 } from "../src/main/tools/pptx-builder.js";
 import { generatePptx, verifyArtifactFile } from "../src/main/tools/artifacts.js";
 import { parseFileIndependently } from "../src/main/tools/file-worker.js";
@@ -184,5 +185,90 @@ describe("pptx-builder", () => {
     expect(safe).not.toContain("<script>");
     expect(safe).toContain("Content-Security-Policy");
     expect(safe).toContain("default-src 'none'");
+  });
+
+  it("splits bold lead-in phrases cleanly without breaking URLs", () => {
+    expect(splitLeadIn("Revenue Growth: Up 19% YoY")).toEqual({
+      leadIn: "Revenue Growth",
+      body: "Up 19% YoY",
+    });
+    expect(splitLeadIn("**Zero Downtime** — Seamless blue-green deploy")).toEqual({
+      leadIn: "Zero Downtime",
+      body: "Seamless blue-green deploy",
+    });
+    expect(splitLeadIn("https://example.com/docs is live")).toEqual({
+      body: "https://example.com/docs is live",
+    });
+  });
+
+  it("compiles section, metrics, cards, timeline, and native chart layouts into OOXML and HTML/SVG", async () => {
+    const spec = parseSlideDeckSpec({
+      title: "Executive Growth Plan",
+      theme: "slate",
+      slides: [
+        { layout: "title", kicker: "FY26 Strategy", title: "Executive Growth Plan", subtitle: "Q3 Performance & Roadmap" },
+        { layout: "section", number: "01", title: "Financial Momentum", subtitle: "Record ARR & margin expansion" },
+        {
+          layout: "kpi",
+          title: "Key Metrics",
+          metrics: [
+            { value: "$14.2M", label: "Annual Recurring Revenue", delta: "+24% YoY" },
+            { value: "94%", label: "Gross Retention", delta: "+2 pts" },
+            { value: "1.4x", label: "LTV / CAC Improvement" },
+          ],
+          takeaway: "Expansion outpaced plan across all enterprise segments.",
+        },
+        {
+          layout: "pillars",
+          title: "Strategic Pillars",
+          cards: [
+            { badge: "01", title: "Self-Serve Funnel", body: "Cut onboarding time under 5 minutes." },
+            { badge: "02", title: "Enterprise Security", body: "SOC 2 Type II + SSO rollout." },
+            { badge: "03", title: "AI Copilot", body: "Automated workflow templates." },
+          ],
+        },
+        {
+          layout: "roadmap",
+          title: "Launch Timeline",
+          steps: [
+            { step: "Q1", title: "Foundation", detail: "Schema & core APIs" },
+            { step: "Q2", title: "Beta", detail: "Design partner rollout" },
+            { step: "Q3", title: "GA", detail: "General availability" },
+          ],
+        },
+        {
+          layout: "bar_chart",
+          title: "Quarterly Revenue ($M)",
+          categories: ["Q1", "Q2", "Q3", "Q4"],
+          series: [{ name: "Revenue", values: [2.8, 3.4, 4.1, 4.9] }],
+          takeaway: "Consistent 20%+ QoQ acceleration.",
+        },
+      ],
+    });
+
+    expect(spec.theme).toBe("executive_slate");
+    expect(spec.slides.map((s) => s.layout)).toEqual([
+      "title",
+      "section",
+      "metrics",
+      "cards",
+      "timeline",
+      "chart",
+    ]);
+
+    const { buffer, slideCount } = await buildPptxBuffer(spec);
+    expect(slideCount).toBe(6);
+
+    const zip = await JSZip.loadAsync(buffer);
+    expect(zip.file("ppt/slides/slide6.xml")).toBeTruthy();
+    expect(zip.file("ppt/charts/chart1.xml")).toBeTruthy();
+
+    const html = renderSlideSpecToHtml(spec);
+    expect(html).toContain("slide-section");
+    expect(html).toContain("metrics-grid");
+    expect(html).toContain("cards-grid");
+    expect(html).toContain("timeline-grid");
+    expect(html).toContain("<svg");
+    expect(html).toContain("Quarterly Revenue ($M)");
   });
 });

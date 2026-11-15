@@ -217,10 +217,96 @@ const TableSlideSchema = z.object({
   speakerNotes: z.string().max(2000).optional(),
 });
 
+const SectionSlideSchema = z.object({
+  layout: z.literal("section"),
+  kicker: z.string().max(60).optional(),
+  number: z.string().max(12).optional(),
+  title: z.string().min(1).max(140),
+  subtitle: z.string().max(240).optional(),
+  speakerNotes: z.string().max(2000).optional(),
+});
+
+const MetricsSlideSchema = z.object({
+  layout: z.literal("metrics"),
+  kicker: z.string().max(60).optional(),
+  title: z.string().min(1).max(140),
+  metrics: z
+    .array(
+      z.object({
+        value: z.string().min(1).max(32),
+        label: z.string().min(1).max(80),
+        delta: z.string().max(40).optional(),
+        note: z.string().max(140).optional(),
+      }),
+    )
+    .min(1)
+    .max(4),
+  takeaway: z.string().max(260).optional(),
+  speakerNotes: z.string().max(2000).optional(),
+});
+
+const CardsSlideSchema = z.object({
+  layout: z.literal("cards"),
+  kicker: z.string().max(60).optional(),
+  title: z.string().min(1).max(140),
+  cards: z
+    .array(
+      z.object({
+        badge: z.string().max(24).optional(),
+        title: z.string().min(1).max(80),
+        body: z.string().min(1).max(260),
+      }),
+    )
+    .min(2)
+    .max(4),
+  speakerNotes: z.string().max(2000).optional(),
+});
+
+const TimelineSlideSchema = z.object({
+  layout: z.literal("timeline"),
+  kicker: z.string().max(60).optional(),
+  title: z.string().min(1).max(140),
+  steps: z
+    .array(
+      z.object({
+        step: z.string().max(24).optional(),
+        title: z.string().min(1).max(70),
+        detail: z.string().min(1).max(220),
+      }),
+    )
+    .min(2)
+    .max(5),
+  speakerNotes: z.string().max(2000).optional(),
+});
+
+const ChartSlideSchema = z.object({
+  layout: z.literal("chart"),
+  kicker: z.string().max(60).optional(),
+  title: z.string().min(1).max(140),
+  chartType: z.enum(["bar", "line", "pie", "doughnut"]).default("bar"),
+  categories: z.array(z.string().min(1).max(48)).min(1).max(16),
+  series: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(60),
+        values: z.array(z.number().finite()).min(1).max(16),
+      }),
+    )
+    .min(1)
+    .max(6),
+  takeaway: z.string().max(260).optional(),
+  speakerNotes: z.string().max(2000).optional(),
+});
+
 export const SlideSpecSchema = z.discriminatedUnion("layout", [
   TitleSlideSchema,
+  SectionSlideSchema,
   BulletsSlideSchema,
   TwoColumnSlideSchema,
+  MetricsSlideSchema,
+  CardsSlideSchema,
+  TimelineSlideSchema,
+  ChartSlideSchema,
   TableSlideSchema,
 ]);
 
@@ -255,10 +341,23 @@ function stripJsonFences(raw: string): string {
 function normalizeSlideObject(raw: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...raw };
   const layoutRaw = String(out.layout ?? out.type ?? "bullets").toLowerCase().trim();
-  if (["cover", "hero", "section", "title_slide"].includes(layoutRaw)) {
+  if (["cover", "hero", "title_slide"].includes(layoutRaw)) {
     out.layout = "title";
+  } else if (["section", "divider", "chapter", "part"].includes(layoutRaw)) {
+    out.layout = "section";
   } else if (["two-column", "two_col", "split", "comparison"].includes(layoutRaw)) {
     out.layout = "two_column";
+  } else if (["kpi", "kpis", "stats", "numbers", "stat_cards", "metric"].includes(layoutRaw)) {
+    out.layout = "metrics";
+  } else if (["pillars", "grid", "features", "card_grid", "card"].includes(layoutRaw)) {
+    out.layout = "cards";
+  } else if (["process", "steps", "roadmap", "phases"].includes(layoutRaw)) {
+    out.layout = "timeline";
+  } else if (["bar_chart", "line_chart", "pie_chart", "doughnut_chart", "graph"].includes(layoutRaw)) {
+    out.layout = "chart";
+    if (!out.chartType && layoutRaw.includes("_")) {
+      out.chartType = layoutRaw.split("_")[0];
+    }
   } else if (["bullet", "list", "content"].includes(layoutRaw)) {
     out.layout = "bullets";
   } else {
@@ -271,6 +370,88 @@ function normalizeSlideObject(raw: Record<string, unknown>): Record<string, unkn
   if (out.layout === "bullets" && !Array.isArray(out.bullets)) {
     if (Array.isArray(out.points)) out.bullets = out.points;
     else if (Array.isArray(out.items)) out.bullets = out.items;
+  }
+  if (out.layout === "metrics") {
+    const rawMetrics = Array.isArray(out.metrics)
+      ? out.metrics
+      : Array.isArray(out.kpis)
+        ? out.kpis
+        : Array.isArray(out.cards)
+          ? out.cards
+          : Array.isArray(out.items)
+            ? out.items
+            : undefined;
+    if (rawMetrics) {
+      out.metrics = rawMetrics.map((m) => {
+        if (!m || typeof m !== "object") return m;
+        const rec = m as Record<string, unknown>;
+        return {
+          value: String(rec.value ?? rec.metric ?? rec.number ?? ""),
+          label: String(rec.label ?? rec.title ?? rec.name ?? ""),
+          delta: typeof rec.delta === "string" ? rec.delta : typeof rec.change === "string" ? rec.change : undefined,
+          note: typeof rec.note === "string" ? rec.note : typeof rec.subtitle === "string" ? rec.subtitle : undefined,
+        };
+      });
+    }
+  }
+  if (out.layout === "cards") {
+    const rawCards = Array.isArray(out.cards)
+      ? out.cards
+      : Array.isArray(out.pillars)
+        ? out.pillars
+        : Array.isArray(out.items)
+          ? out.items
+          : undefined;
+    if (rawCards) {
+      out.cards = rawCards.map((c) => {
+        if (!c || typeof c !== "object") return c;
+        const rec = c as Record<string, unknown>;
+        return {
+          badge: typeof rec.badge === "string" ? rec.badge : typeof rec.tag === "string" ? rec.tag : undefined,
+          title: String(rec.title ?? rec.heading ?? rec.name ?? ""),
+          body: String(rec.body ?? rec.description ?? rec.text ?? rec.detail ?? ""),
+        };
+      });
+    }
+  }
+  if (out.layout === "timeline") {
+    const rawSteps = Array.isArray(out.steps)
+      ? out.steps
+      : Array.isArray(out.phases)
+        ? out.phases
+        : Array.isArray(out.items)
+          ? out.items
+          : undefined;
+    if (rawSteps) {
+      out.steps = rawSteps.map((st) => {
+        if (!st || typeof st !== "object") return st;
+        const rec = st as Record<string, unknown>;
+        return {
+          step: typeof rec.step === "string" ? rec.step : typeof rec.label === "string" ? rec.label : typeof rec.phase === "string" ? rec.phase : undefined,
+          title: String(rec.title ?? rec.heading ?? rec.name ?? ""),
+          detail: String(rec.detail ?? rec.body ?? rec.description ?? rec.text ?? ""),
+        };
+      });
+    }
+  }
+  if (out.layout === "chart") {
+    if (typeof out.chartType === "string") {
+      const ct = out.chartType.toLowerCase().trim();
+      out.chartType = ct === "donut" ? "doughnut" : ct;
+    }
+    if (Array.isArray(out.categories)) {
+      out.categories = out.categories.map((c) => String(c));
+    }
+    if (Array.isArray(out.series)) {
+      out.series = out.series.map((s) => {
+        if (!s || typeof s !== "object") return s;
+        const rec = s as Record<string, unknown>;
+        return {
+          name: String(rec.name ?? "Series"),
+          values: Array.isArray(rec.values) ? rec.values.map((v) => Number(v)) : [],
+        };
+      });
+    }
   }
   if (out.layout === "two_column") {
     const extractCol = (col: unknown): { title?: string; bullets?: string[] } => {
@@ -596,6 +777,88 @@ export async function buildPptxBuffer(
       return;
     }
 
+    if (slideSpec.layout === "section") {
+      slide.background = { color: palette.titleBg };
+      slide.addShape(pptx.ShapeType.rect, {
+        x: 0,
+        y: 0,
+        w: 0.28,
+        h: height,
+        fill: { color: palette.titleAccent },
+        line: { width: 0 },
+      });
+      if (slideSpec.number) {
+        slide.addText(slideSpec.number, {
+          x: 1.0,
+          y: 1.45,
+          w: 3.0,
+          h: 1.1,
+          fontSize: 64,
+          bold: true,
+          fontFace: palette.headingFont,
+          color: palette.titleAccent,
+        });
+      } else if (slideSpec.kicker) {
+        slide.addText(slideSpec.kicker.toUpperCase(), {
+          x: 1.0,
+          y: 2.05,
+          w: width - 2.2,
+          h: 0.36,
+          fontSize: 12,
+          bold: true,
+          charSpacing: 1.6,
+          fontFace: palette.headingFont,
+          color: palette.titleAccent,
+        });
+      }
+      const secTitleY = slideSpec.number ? 2.65 : 2.5;
+      slide.addText(slideSpec.title, {
+        x: 1.0,
+        y: secTitleY,
+        w: width - 2.2,
+        h: 1.5,
+        fontSize: 36,
+        bold: true,
+        fontFace: palette.headingFont,
+        color: palette.titleText,
+        valign: "middle",
+        wrap: true,
+      });
+      slide.addShape(pptx.ShapeType.rect, {
+        x: 1.0,
+        y: secTitleY + 1.55,
+        w: 1.6,
+        h: 0.06,
+        fill: { color: palette.titleAccent },
+        line: { width: 0 },
+      });
+      if (slideSpec.subtitle) {
+        slide.addText(slideSpec.subtitle, {
+          x: 1.0,
+          y: secTitleY + 1.82,
+          w: width - 2.4,
+          h: 1.0,
+          fontSize: 18,
+          fontFace: palette.bodyFont,
+          color: palette.titleMuted,
+          valign: "top",
+          wrap: true,
+        });
+      }
+      slide.addText(`${idx + 1} / ${slides.length}`, {
+        x: width - marginX - 1.1,
+        y: height - 0.44,
+        w: 1.1,
+        h: 0.3,
+        fontSize: 10,
+        bold: true,
+        fontFace: palette.bodyFont,
+        color: palette.titleMuted,
+        align: "right",
+      });
+      return;
+    }
+
     slide.background = { color: palette.bg };
 
     // Top thin accent bar across the canvas
@@ -798,6 +1061,343 @@ export async function buildPptxBuffer(
 
       renderColumn(marginX, slideSpec.leftTitle, slideSpec.leftBullets, palette.accent);
       renderColumn(marginX + colW + colGap, slideSpec.rightTitle, slideSpec.rightBullets, palette.tableHeaderBg);
+    } else if (slideSpec.layout === "metrics") {
+      const mCount = slideSpec.metrics.length;
+      const gap = 0.32;
+      const cardW = (contentW - gap * (mCount - 1)) / mCount;
+      const cardY = 1.48;
+      const cardH = slideSpec.takeaway ? 4.05 : 4.95;
+
+      slideSpec.metrics.forEach((m, mIdx) => {
+        const x = marginX + mIdx * (cardW + gap);
+        const cardAccent = palette.chartColors[mIdx % palette.chartColors.length] ?? palette.accent;
+        slide.addShape(pptx.ShapeType.roundRect, {
+          x,
+          y: cardY,
+          w: cardW,
+          h: cardH,
+          fill: { color: palette.cardBg },
+          line: { color: palette.border, width: 0.75 },
+        });
+        slide.addShape(pptx.ShapeType.rect, {
+          x,
+          y: cardY,
+          w: cardW,
+          h: 0.09,
+          fill: { color: cardAccent },
+          line: { width: 0 },
+        });
+
+        const valFontSize = m.value.length <= 7 ? 38 : m.value.length <= 12 ? 30 : 24;
+        slide.addText(m.value, {
+          x: x + 0.24,
+          y: cardY + 0.45,
+          w: cardW - 0.48,
+          h: 1.05,
+          fontSize: valFontSize,
+          bold: true,
+          fontFace: palette.headingFont,
+          color: cardAccent,
+          valign: "middle",
+          wrap: true,
+        });
+        slide.addText(m.label, {
+          x: x + 0.24,
+          y: cardY + 1.55,
+          w: cardW - 0.48,
+          h: 0.75,
+          fontSize: 15,
+          bold: true,
+          fontFace: palette.headingFont,
+          color: palette.text,
+          valign: "top",
+          wrap: true,
+        });
+        if (m.delta) {
+          const isNeg = /^\s*[-−▼]/.test(m.delta) || /\bdown\b/i.test(m.delta);
+          const deltaColor = isNeg ? palette.negative : palette.positive;
+          slide.addShape(pptx.ShapeType.roundRect, {
+            x: x + 0.24,
+            y: cardY + 2.42,
+            w: Math.min(cardW - 0.48, Math.max(1.3, m.delta.length * 0.11 + 0.35)),
+            h: 0.38,
+            fill: { color: palette.surface },
+            line: { color: deltaColor, width: 1 },
+          });
+          slide.addText(m.delta, {
+            x: x + 0.3,
+            y: cardY + 2.42,
+            w: cardW - 0.6,
+            h: 0.38,
+            fontSize: 12,
+            bold: true,
+            fontFace: palette.bodyFont,
+            color: deltaColor,
+            valign: "middle",
+          });
+        }
+        if (m.note) {
+          slide.addText(m.note, {
+            x: x + 0.24,
+            y: cardY + (m.delta ? 2.95 : 2.42),
+            w: cardW - 0.48,
+            h: cardH - (m.delta ? 3.1 : 2.58),
+            fontSize: 12.5,
+            fontFace: palette.bodyFont,
+            color: palette.muted,
+            valign: "top",
+            wrap: true,
+          });
+        }
+      });
+
+      if (slideSpec.takeaway) {
+        slide.addShape(pptx.ShapeType.roundRect, {
+          x: marginX,
+          y: 5.82,
+          w: contentW,
+          h: 0.85,
+          fill: { color: palette.accentSoft },
+          line: { color: palette.accent, width: 1.25 },
+        });
+        slide.addText(slideSpec.takeaway, {
+          x: marginX + 0.24,
+          y: 5.86,
+          w: contentW - 0.48,
+          h: 0.77,
+          fontSize: 13.5,
+          bold: true,
+          fontFace: palette.bodyFont,
+          color: palette.accent,
+          valign: "middle",
+          wrap: true,
+        });
+      }
+    } else if (slideSpec.layout === "cards") {
+      const cCount = slideSpec.cards.length;
+      const isGrid2x2 = cCount === 4;
+      const cols = isGrid2x2 ? 2 : cCount;
+      const rows = isGrid2x2 ? 2 : 1;
+      const colGap = 0.32;
+      const rowGap = 0.28;
+      const cardW = (contentW - colGap * (cols - 1)) / cols;
+      const cardH = (5.3 - rowGap * (rows - 1)) / rows;
+
+      slideSpec.cards.forEach((card, cIdx) => {
+        const col = cIdx % cols;
+        const row = Math.floor(cIdx / cols);
+        const x = marginX + col * (cardW + colGap);
+        const y = 1.38 + row * (cardH + rowGap);
+        const badgeColor = palette.chartColors[cIdx % palette.chartColors.length] ?? palette.accent;
+        const badgeText = card.badge || String(cIdx + 1).padStart(2, "0");
+
+        slide.addShape(pptx.ShapeType.roundRect, {
+          x,
+          y,
+          w: cardW,
+          h: cardH,
+          fill: { color: palette.cardBg },
+          line: { color: palette.border, width: 0.75 },
+        });
+        slide.addShape(pptx.ShapeType.roundRect, {
+          x: x + 0.24,
+          y: y + 0.24,
+          w: Math.min(1.6, Math.max(0.56, badgeText.length * 0.13 + 0.34)),
+          h: 0.38,
+          fill: { color: badgeColor },
+          line: { width: 0 },
+        });
+        slide.addText(badgeText, {
+          x: x + 0.24,
+          y: y + 0.24,
+          w: Math.min(1.6, Math.max(0.56, badgeText.length * 0.13 + 0.34)),
+          h: 0.38,
+          fontSize: 12,
+          bold: true,
+          fontFace: palette.headingFont,
+          color: palette.accentText,
+          align: "center",
+          valign: "middle",
+        });
+        slide.addText(card.title, {
+          x: x + 0.24,
+          y: y + 0.76,
+          w: cardW - 0.48,
+          h: 0.52,
+          fontSize: isGrid2x2 ? 16 : 17.5,
+          bold: true,
+          fontFace: palette.headingFont,
+          color: palette.text,
+          valign: "top",
+          wrap: true,
+        });
+        slide.addText(card.body, {
+          x: x + 0.24,
+          y: y + 1.32,
+          w: cardW - 0.48,
+          h: cardH - 1.5,
+          fontSize: isGrid2x2 ? 13.5 : 14.5,
+          fontFace: palette.bodyFont,
+          color: palette.muted,
+          valign: "top",
+          wrap: true,
+        });
+      });
+    } else if (slideSpec.layout === "timeline") {
+      const sCount = slideSpec.steps.length;
+      const gap = 0.24;
+      const stepW = (contentW - gap * (sCount - 1)) / sCount;
+      const trackY = 1.95;
+
+      // Horizontal connector track
+      slide.addShape(pptx.ShapeType.line, {
+        x: marginX + stepW / 2,
+        y: trackY,
+        w: contentW - stepW,
+        h: 0,
+        line: { color: palette.accent, width: 2.5 },
+      });
+
+      slideSpec.steps.forEach((st, sIdx) => {
+        const x = marginX + sIdx * (stepW + gap);
+        const cx = x + stepW / 2;
+        const nodeColor = palette.chartColors[sIdx % palette.chartColors.length] ?? palette.accent;
+        const stepLabel = st.step || String(sIdx + 1).padStart(2, "0");
+
+        slide.addShape(pptx.ShapeType.ellipse, {
+          x: cx - 0.32,
+          y: trackY - 0.32,
+          w: 0.64,
+          h: 0.64,
+          fill: { color: nodeColor },
+          line: { color: palette.bg, width: 2 },
+        });
+        slide.addText(stepLabel.slice(0, 4), {
+          x: cx - 0.32,
+          y: trackY - 0.32,
+          w: 0.64,
+          h: 0.64,
+          fontSize: 13,
+          bold: true,
+          fontFace: palette.headingFont,
+          color: palette.accentText,
+          align: "center",
+          valign: "middle",
+        });
+
+        slide.addShape(pptx.ShapeType.roundRect, {
+          x,
+          y: 2.52,
+          w: stepW,
+          h: 4.1,
+          fill: { color: palette.cardBg },
+          line: { color: palette.border, width: 0.75 },
+        });
+        slide.addText(st.title, {
+          x: x + 0.18,
+          y: 2.74,
+          w: stepW - 0.36,
+          h: 0.72,
+          fontSize: sCount >= 5 ? 14 : 15.5,
+          bold: true,
+          fontFace: palette.headingFont,
+          color: palette.text,
+          valign: "top",
+          wrap: true,
+        });
+        slide.addText(st.detail, {
+          x: x + 0.18,
+          y: 3.54,
+          w: stepW - 0.36,
+          h: 2.9,
+          fontSize: sCount >= 5 ? 12.5 : 13.5,
+          fontFace: palette.bodyFont,
+          color: palette.muted,
+          valign: "top",
+          wrap: true,
+        });
+      });
+    } else if (slideSpec.layout === "chart") {
+      const hasTakeaway = Boolean(slideSpec.takeaway?.trim());
+      const chartW = hasTakeaway ? contentW * 0.66 : contentW;
+      const chartData = slideSpec.series.map((s) => ({
+        name: s.name,
+        labels: slideSpec.categories,
+        values: slideSpec.categories.map((_, cIdx) => s.values[cIdx] ?? 0),
+      }));
+      const chartTypeMap = {
+        bar: pptx.ChartType.bar,
+        line: pptx.ChartType.line,
+        pie: pptx.ChartType.pie,
+        doughnut: pptx.ChartType.doughnut,
+      } as const;
+
+      slide.addShape(pptx.ShapeType.roundRect, {
+        x: marginX,
+        y: 1.36,
+        w: chartW,
+        h: 5.32,
+        fill: { color: palette.cardBg },
+        line: { color: palette.border, width: 0.75 },
+      });
+
+      slide.addChart(chartTypeMap[slideSpec.chartType], chartData, {
+        x: marginX + 0.18,
+        y: 1.52,
+        w: chartW - 0.36,
+        h: 5.0,
+        chartColors: [...palette.chartColors],
+        showLegend: slideSpec.series.length > 1 || slideSpec.chartType === "pie" || slideSpec.chartType === "doughnut",
+        legendPos: "b",
+        showValue: slideSpec.categories.length <= 8 && slideSpec.series.length <= 2,
+        dataLabelColor: palette.text,
+        dataLabelFontSize: 10,
+        catAxisLabelColor: palette.muted,
+        catAxisLabelFontSize: 11,
+        valAxisLabelColor: palette.muted,
+        valAxisLabelFontSize: 11,
+        valGridLine: { color: palette.border, size: 0.5 },
+        catGridLine: { style: "none" },
+        barDir: "col",
+        lineDataSymbol: "circle",
+        lineDataSymbolSize: 6,
+      });
+
+      if (hasTakeaway && slideSpec.takeaway) {
+        const sideX = marginX + chartW + 0.32;
+        const sideW = contentW - chartW - 0.32;
+        slide.addShape(pptx.ShapeType.roundRect, {
+          x: sideX,
+          y: 1.36,
+          w: sideW,
+          h: 5.32,
+          fill: { color: palette.surface },
+          line: { color: palette.accent, width: 1.25 },
+        });
+        slide.addText("KEY TAKEAWAY", {
+          x: sideX + 0.24,
+          y: 1.64,
+          w: sideW - 0.48,
+          h: 0.36,
+          fontSize: 11,
+          bold: true,
+          charSpacing: 1.2,
+          fontFace: palette.headingFont,
+          color: palette.accent,
+        });
+        slide.addText(slideSpec.takeaway, {
+          x: sideX + 0.24,
+          y: 2.15,
+          w: sideW - 0.48,
+          h: 4.2,
+          fontSize: 16,
+          bold: false,
+          fontFace: palette.bodyFont,
+          color: palette.text,
+          valign: "top",
+          wrap: true,
+        });
+      }
     } else if (slideSpec.layout === "table") {
       const colCount = slideSpec.headers.length;
       const rowCount = slideSpec.rows.length;
@@ -921,6 +1521,129 @@ function renderLeadInHtml(raw: string): string {
   return escapeHtml(body);
 }
 
+function renderChartSvgHtml(
+  slide: Extract<SlideSpec, { layout: "chart" }>,
+  palette: SlideThemePalette,
+): string {
+  const svgW = 680;
+  const svgH = 390;
+  const padL = 62;
+  const padR = 24;
+  const padT = 24;
+  const padB = 52;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+  const cats = slide.categories;
+  const allVals = slide.series.flatMap((s) => s.values);
+  const maxVal = Math.max(1, ...allVals);
+
+  if (slide.chartType === "pie" || slide.chartType === "doughnut") {
+    const vals = cats.map((_, i) => Math.max(0, slide.series[0]?.values[i] ?? 0));
+    const total = vals.reduce((a, b) => a + b, 0) || 1;
+    const cx = 220;
+    const cy = 195;
+    const rOuter = 135;
+    const rInner = slide.chartType === "doughnut" ? 72 : 0;
+    let angle = -Math.PI / 2;
+    const slices = vals
+      .map((v, i) => {
+        const frac = v / total;
+        const a0 = angle;
+        const a1 = angle + frac * Math.PI * 2;
+        angle = a1;
+        const large = frac > 0.5 ? 1 : 0;
+        const x0 = cx + rOuter * Math.cos(a0);
+        const y0 = cy + rOuter * Math.sin(a0);
+        const x1 = cx + rOuter * Math.cos(a1);
+        const y1 = cy + rOuter * Math.sin(a1);
+        const color = `#${palette.chartColors[i % palette.chartColors.length]}`;
+        if (rInner > 0) {
+          const ix0 = cx + rInner * Math.cos(a1);
+          const iy0 = cy + rInner * Math.sin(a1);
+          const ix1 = cx + rInner * Math.cos(a0);
+          const iy1 = cy + rInner * Math.sin(a0);
+          return `<path d="M ${x0} ${y0} A ${rOuter} ${rOuter} 0 ${large} 1 ${x1} ${y1} L ${ix0} ${iy0} A ${rInner} ${rInner} 0 ${large} 0 ${ix1} ${iy1} Z" fill="${color}" stroke="#${palette.cardBg}" stroke-width="2" />`;
+        }
+        return `<path d="M ${cx} ${cy} L ${x0} ${y0} A ${rOuter} ${rOuter} 0 ${large} 1 ${x1} ${y1} Z" fill="${color}" stroke="#${palette.cardBg}" stroke-width="2" />`;
+      })
+      .join("");
+    const legend = cats
+      .map((c, i) => {
+        const y = 64 + i * 30;
+        const pct = Math.round(((vals[i] ?? 0) / total) * 100);
+        const color = `#${palette.chartColors[i % palette.chartColors.length]}`;
+        return `<rect x="405" y="${y - 12}" width="14" height="14" rx="3" fill="${color}" />
+          <text x="428" y="${y}" font-size="14" fill="#${palette.text}">${escapeHtml(c)} (${pct}%)</text>`;
+      })
+      .join("");
+    return `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="100%">${slices}${legend}</svg>`;
+  }
+
+  // Gridlines
+  const gridLines = [0, 0.25, 0.5, 0.75, 1]
+    .map((f) => {
+      const y = padT + plotH * (1 - f);
+      const label = Math.round(maxVal * f);
+      return `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="#${palette.border}" stroke-width="1" />
+        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="#${palette.muted}">${label}</text>`;
+    })
+    .join("");
+
+  const catLabels = cats
+    .map((c, i) => {
+      const step = plotW / Math.max(cats.length, 1);
+      const x = padL + step * (i + 0.5);
+      return `<text x="${x}" y="${svgH - 22}" text-anchor="middle" font-size="12" fill="#${palette.muted}">${escapeHtml(c.slice(0, 14))}</text>`;
+    })
+    .join("");
+
+  let marks = "";
+  if (slide.chartType === "line") {
+    marks = slide.series
+      .map((s, sIdx) => {
+        const color = `#${palette.chartColors[sIdx % palette.chartColors.length]}`;
+        const step = plotW / Math.max(cats.length, 1);
+        const pts = cats.map((_, cIdx) => {
+          const val = s.values[cIdx] ?? 0;
+          const x = padL + step * (cIdx + 0.5);
+          const y = padT + plotH * (1 - Math.max(0, val) / maxVal);
+          return `${x},${y}`;
+        });
+        const dots = cats
+          .map((_, cIdx) => {
+            const val = s.values[cIdx] ?? 0;
+            const x = padL + step * (cIdx + 0.5);
+            const y = padT + plotH * (1 - Math.max(0, val) / maxVal);
+            return `<circle cx="${x}" cy="${y}" r="5" fill="${color}" />`;
+          })
+          .join("");
+        return `<polyline fill="none" stroke="${color}" stroke-width="3" points="${pts.join(" ")}" />${dots}`;
+      })
+      .join("");
+  } else {
+    const sCount = slide.series.length;
+    const catStep = plotW / Math.max(cats.length, 1);
+    const groupW = catStep * 0.68;
+    const barW = Math.max(8, groupW / Math.max(sCount, 1) - 4);
+    marks = cats
+      .map((_, cIdx) =>
+        slide.series
+          .map((s, sIdx) => {
+            const val = Math.max(0, s.values[cIdx] ?? 0);
+            const h = (val / maxVal) * plotH;
+            const x = padL + catStep * cIdx + (catStep - groupW) / 2 + sIdx * (barW + 4);
+            const y = padT + plotH - h;
+            const color = `#${palette.chartColors[sIdx % palette.chartColors.length]}`;
+            return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="3" fill="${color}" />`;
+          })
+          .join(""),
+      )
+      .join("");
+  }
+
+  return `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="100%">${gridLines}${marks}${catLabels}</svg>`;
+}
+
 /**
  * Render a SlideDeckSpec into a self-contained CSS-paged HTML document matching
  * the exact theme and layout geometry for Chromium PNG preview / fallback rasterization.
@@ -947,6 +1670,16 @@ export function renderSlideSpecToHtml(spec: SlideDeckSpec): string {
           ${s.footer ? `<div class="title-footer">${escapeHtml(s.footer)}</div>` : ""}
         </section>`;
       }
+      if (s.layout === "section") {
+        return `<section class="slide slide-section">
+          <div class="sec-accent-bar"></div>
+          ${s.number ? `<div class="sec-number">${escapeHtml(s.number)}</div>` : s.kicker ? `<div class="sec-kicker">${escapeHtml(s.kicker.toUpperCase())}</div>` : ""}
+          <h2>${escapeHtml(s.title)}</h2>
+          <div class="title-rule"></div>
+          ${s.subtitle ? `<p class="subtitle">${escapeHtml(s.subtitle)}</p>` : ""}
+          <span class="sec-num-footer">${idx + 1} / ${slides.length}</span>
+        </section>`;
+      }
       let body = "";
       if (s.layout === "bullets") {
         const avgLen = s.bullets.reduce((sum, b) => sum + b.length, 0) / Math.max(s.bullets.length, 1);
@@ -970,6 +1703,59 @@ export function renderSlideSpecToHtml(spec: SlideDeckSpec): string {
             .map((b) => `<li>${renderLeadInHtml(b)}</li>`)
             .join("")}</ul></div>
         </div>`;
+      } else if (s.layout === "metrics") {
+        body = `<div class="metrics-grid" style="grid-template-columns: repeat(${s.metrics.length}, 1fr)">${s.metrics
+          .map((m, mIdx) => {
+            const c = `#${palette.chartColors[mIdx % palette.chartColors.length]}`;
+            const isNeg = m.delta && (/^\s*[-−▼]/.test(m.delta) || /\bdown\b/i.test(m.delta));
+            const dc = isNeg ? `#${palette.negative}` : `#${palette.positive}`;
+            return `<div class="metric-card" style="border-top: 7px solid ${c}">
+              <div class="metric-val" style="color:${c}">${escapeHtml(m.value)}</div>
+              <div class="metric-label">${escapeHtml(m.label)}</div>
+              ${m.delta ? `<div class="metric-delta" style="color:${dc}; border-color:${dc}">${escapeHtml(m.delta)}</div>` : ""}
+              ${m.note ? `<div class="metric-note">${escapeHtml(m.note)}</div>` : ""}
+            </div>`;
+          })
+          .join("")}</div>
+          ${s.takeaway ? `<div class="callout">${escapeHtml(s.takeaway)}</div>` : ""}`;
+      } else if (s.layout === "cards") {
+        const cols = s.cards.length === 4 ? 2 : s.cards.length;
+        body = `<div class="cards-grid" style="grid-template-columns: repeat(${cols}, 1fr)">${s.cards
+          .map((c, cIdx) => {
+            const bc = `#${palette.chartColors[cIdx % palette.chartColors.length]}`;
+            const badge = c.badge || String(cIdx + 1).padStart(2, "0");
+            return `<div class="grid-card">
+              <span class="card-badge" style="background:${bc}">${escapeHtml(badge)}</span>
+              <h3>${escapeHtml(c.title)}</h3>
+              <p>${escapeHtml(c.body)}</p>
+            </div>`;
+          })
+          .join("")}</div>`;
+      } else if (s.layout === "timeline") {
+        body = `<div class="timeline-wrap">
+          <div class="timeline-track"></div>
+          <div class="timeline-grid" style="grid-template-columns: repeat(${s.steps.length}, 1fr)">${s.steps
+            .map((st, sIdx) => {
+              const nc = `#${palette.chartColors[sIdx % palette.chartColors.length]}`;
+              const label = st.step || String(sIdx + 1).padStart(2, "0");
+              return `<div class="timeline-step">
+                <div class="step-node" style="background:${nc}">${escapeHtml(label.slice(0, 4))}</div>
+                <div class="step-card">
+                  <h3>${escapeHtml(st.title)}</h3>
+                  <p>${escapeHtml(st.detail)}</p>
+                </div>
+              </div>`;
+            })
+            .join("")}</div>
+        </div>`;
+      } else if (s.layout === "chart") {
+        const chartSvg = renderChartSvgHtml(s, palette);
+        body = s.takeaway
+          ? `<div class="chart-split">
+              <div class="chart-box">${chartSvg}</div>
+              <div class="chart-takeaway"><div class="takeaway-kicker">KEY TAKEAWAY</div><p>${escapeHtml(s.takeaway)}</p></div>
+            </div>`
+          : `<div class="chart-box">${chartSvg}</div>`;
       } else if (s.layout === "table") {
         const thead = `<thead><tr>${s.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
         const tbody = `<tbody>${s.rows
@@ -1041,6 +1827,36 @@ export function renderSlideSpecToHtml(spec: SlideDeckSpec): string {
   .caption-pill { margin-top: auto; padding: 10px 16px; background: #${palette.surface}; border: 1px solid #${palette.border}; border-radius: 6px; font-size: 14.5px; font-style: italic; color: #${palette.muted}; }
   .slide-footer { position: absolute; left: 66px; right: 66px; bottom: 16px; padding-top: 8px; border-top: 1px solid #${palette.border}; display: flex; justify-content: space-between; font-size: 12.5px; color: #${palette.muted}; }
   .slide-num { font-weight: 700; }
+  .slide-section { justify-content: center; padding-left: 96px; padding-right: 120px; background: #${palette.titleBg}; color: #${palette.titleText}; }
+  .sec-accent-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 28px; background: #${palette.titleAccent}; }
+  .sec-number { font-family: "${palette.headingFont}", sans-serif; font-size: 76px; font-weight: 800; color: #${palette.titleAccent}; line-height: 1; margin-bottom: 12px; }
+  .sec-kicker { font-size: 14px; font-weight: 700; letter-spacing: 1.8px; color: #${palette.titleAccent}; margin-bottom: 12px; }
+  .slide-section h2 { font-family: "${palette.headingFont}", sans-serif; font-size: 44px; font-weight: 700; color: #${palette.titleText}; line-height: 1.15; }
+  .sec-num-footer { position: absolute; right: 66px; bottom: 20px; font-size: 13px; font-weight: 700; color: #${palette.titleMuted}; }
+  .metrics-grid { display: grid; gap: 24px; flex: 1; align-content: center; }
+  .metric-card { background: #${palette.cardBg}; border: 1px solid #${palette.border}; border-radius: 10px; padding: 26px 22px; display: flex; flex-direction: column; gap: 10px; min-height: 290px; }
+  .metric-val { font-family: "${palette.headingFont}", sans-serif; font-size: 46px; font-weight: 800; line-height: 1.05; margin-top: 12px; }
+  .metric-label { font-family: "${palette.headingFont}", sans-serif; font-size: 19px; font-weight: 700; color: #${palette.text}; }
+  .metric-delta { display: inline-block; align-self: flex-start; padding: 4px 12px; border: 1px solid; border-radius: 6px; background: #${palette.surface}; font-size: 14px; font-weight: 700; margin-top: 6px; }
+  .metric-note { font-size: 15px; color: #${palette.muted}; line-height: 1.38; margin-top: 6px; }
+  .cards-grid { display: grid; gap: 24px; flex: 1; }
+  .grid-card { background: #${palette.cardBg}; border: 1px solid #${palette.border}; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .card-badge { display: inline-block; align-self: flex-start; padding: 5px 12px; border-radius: 6px; color: #${palette.accentText}; font-size: 13px; font-weight: 700; }
+  .grid-card h3 { font-family: "${palette.headingFont}", sans-serif; font-size: 21px; font-weight: 700; color: #${palette.text}; }
+  .grid-card p { font-size: 17px; color: #${palette.muted}; line-height: 1.42; }
+  .timeline-wrap { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .timeline-track { position: absolute; top: 56px; left: 8%; right: 8%; height: 3px; background: #${palette.accent}; z-index: 0; }
+  .timeline-grid { position: relative; z-index: 1; display: grid; gap: 20px; align-items: stretch; }
+  .timeline-step { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .step-node { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #${palette.bg}; color: #${palette.accentText}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+  .step-card { width: 100%; flex: 1; min-height: 330px; background: #${palette.cardBg}; border: 1px solid #${palette.border}; border-radius: 10px; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .step-card h3 { font-family: "${palette.headingFont}", sans-serif; font-size: 19px; font-weight: 700; color: #${palette.text}; }
+  .step-card p { font-size: 15.5px; color: #${palette.muted}; line-height: 1.4; }
+  .chart-split { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; flex: 1; min-height: 0; }
+  .chart-box { flex: 1; background: #${palette.cardBg}; border: 1px solid #${palette.border}; border-radius: 10px; padding: 16px; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .chart-takeaway { background: #${palette.surface}; border: 1.5px solid #${palette.accent}; border-radius: 10px; padding: 24px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .takeaway-kicker { font-size: 12px; font-weight: 800; letter-spacing: 1.3px; color: #${palette.accent}; }
+  .chart-takeaway p { font-size: 19px; color: #${palette.text}; line-height: 1.45; }
 </style>
 </head>
 <body>${sections}</body>
