@@ -20,7 +20,7 @@ export interface SourceInspection {
 export interface ChatTitleEvent { type: "chat_title_changed"; chatId: string; title: string; revision: number }
 export interface InputFileReference { attachmentId: string; filename: string; mediaType: string; columns?: string[]; rowCount?: number; }
 export type OutputMode = "chat" | "artifact" | "chat_and_artifact";
-export type ArtifactKind = "docx" | "pdf" | "xlsx" | "csv" | "txt" | "json" | "md";
+export type ArtifactKind = "docx" | "pdf" | "xlsx" | "csv" | "txt" | "json" | "md" | "pptx";
 export type ResponseFormat =
   | "vision-result"
   | "draft-result"
@@ -141,7 +141,7 @@ export interface ExpectedDeliverableSpec {
   filename?: string;
   /** True only when the user or an authoritative contract specified this exact name. */
   filenameRequired?: boolean;
-  type: "docx" | "xlsx" | "csv" | "pdf" | "md" | "json" | "file";
+  type: "docx" | "xlsx" | "csv" | "pdf" | "md" | "json" | "pptx" | "file";
   description?: string;
 }
 

@@ -133,6 +133,7 @@ export async function verifyArtifactFile(
     csv: ["csv"],
     json: ["json"],
     pdf: ["pdf"],
+    pptx: ["pptx"],
     txt: ["txt", "py", "sh", "sql", "log", "ts", "tsx", "js", "jsx", "c", "cpp", "h", "java", "rs"],
   };
 

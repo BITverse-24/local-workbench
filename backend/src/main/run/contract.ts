@@ -27,7 +27,7 @@ export const RunContractSchema = z.object({
   routing: z.object({ intentType: z.enum(["code_modification", "file_inspection", "command_execution", "document_drafting", "pure_chat", "general_qa"]), taskType: z.enum(["code", "draft", "vision"]), driverModel: z.string().min(1), actionable: z.boolean() }),
   response: z.object({ required: z.boolean(), chatOnly: z.boolean() }),
   workspace: z.object({ requested: z.boolean(), operations: z.array(z.object({ id: z.string(), operation: z.enum(["mutate", "write", "delete", "execute"]), targetPath: pathSchema.optional(), sourceId: z.string().min(1).optional(), sourceSha256: z.string().regex(/^[a-f0-9]{64}$/).optional() })).max(200) }),
-  deliverables: z.array(z.object({ id: z.string(), filename: pathSchema.optional(), filenameRequired: z.boolean().default(false), type: z.enum(["docx", "xlsx", "csv", "pdf", "md", "json", "file"]), description: z.string().max(1000).optional() })).max(200),
+  deliverables: z.array(z.object({ id: z.string(), filename: pathSchema.optional(), filenameRequired: z.boolean().default(false), type: z.enum(["docx", "xlsx", "csv", "pdf", "md", "json", "pptx", "file"]), description: z.string().max(1000).optional() })).max(200),
   constraints: z.object({ protectedPaths: z.array(pathSchema).max(200), restrictMutationsToTargets: z.boolean(), userConstraints: z.array(z.string().max(500)).max(50) }),
   acceptance: z.object({ validateWrittenCode: z.boolean(), validatedPythonDeliverables: z.array(pathSchema), successMarker: SuccessMarkerSchema, artifactChecks: z.array(z.object({ id: z.string().max(100), filename: pathSchema.optional(), kind: z.enum(["contains_text", "heading", "columns", "json_key", "row_count", "sheet", "semantic", "script"]), expected: z.union([z.string().max(4000), z.number()]).optional().default(""), script: z.string().max(8000).optional(), mandatory: z.boolean(), basis: z.string().min(1).max(4000) })).max(100).default([]) }),
 });
@@ -65,7 +65,7 @@ export function normalizeRunContract(runId: string, intent: SemanticIntent, opti
   }
   if (requested && operations.length === 0) operations.push({ id: "workspace-1", operation: "mutate" });
   const plannedTargets = operations.flatMap(operation => operation.targetPath ? [operation.targetPath] : []);
-  const documentsOnly = plannedTargets.length > 0 && plannedTargets.every(target => /\.(?:md|mdx|rst|txt|adoc|docx|xlsx|pdf|png|jpe?g|gif|svg|webp|ico|avif|bmp|tiff?|woff2?|ttf|otf)$/i.test(target));
+  const documentsOnly = plannedTargets.length > 0 && plannedTargets.every(target => /\.(?:md|mdx|rst|txt|adoc|docx|xlsx|pptx|pdf|png|jpe?g|gif|svg|webp|ico|avif|bmp|tiff?|woff2?|ttf|otf)$/i.test(target));
   const deliverables: RunContract["deliverables"] = [];
   if (!chatOnly) {
     for (const d of intent.expectedDeliverables) {

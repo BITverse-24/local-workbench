@@ -113,8 +113,8 @@ export function detectDeliverableExpectations(
   const lowerInputs = new Set(inputFiles.map((f) => f.toLowerCase()));
   const negatedFiles = extractNegativeFileConstraints(userPrompt);
 
-  // 1. Detect explicit deliverable filenames in prompt (e.g. "report.docx", "cleaned.xlsx", "output.csv")
-  const fileRegex = /\b([a-zA-Z0-9_\-.]+\.(?:docx|xlsx|csv|pdf|md))\b/gi;
+  // 1. Detect explicit deliverable filenames in prompt (e.g. "report.docx", "cleaned.xlsx", "deck.pptx", "output.csv")
+  const fileRegex = /\b([a-zA-Z0-9_\-.]+\.(?:docx|xlsx|pptx|csv|pdf|md))\b/gi;
   let match: RegExpExecArray | null;
   while ((match = fileRegex.exec(userPrompt)) !== null) {
     const raw = match[1];
@@ -173,6 +173,20 @@ export function detectDeliverableExpectations(
     let name = "workbook.xlsx";
     if (/\bcleaned\b/i.test(lower)) name = "cleaned.xlsx";
     else if (/\bsupporting\b/i.test(lower)) name = "supporting-workbook.xlsx";
+    if (!negatedFiles.has(name)) deliverables.push(name);
+  }
+
+  // B2. PPTX / PowerPoint presentation / Slide deck
+  const requestsPptx =
+    !negatedFiles.has("presentation.pptx") &&
+    !negatedFiles.has("deck.pptx") &&
+    !/\b(?:do\s*n['o]?t|never)\s+(?:generate|create|produce|make|draft)\s+(?:a\s+)?(?:powerpoint|pptx|presentation|slide\s+deck|slides|deck)\b/i.test(userPrompt) &&
+    !/\b(?:as|in|into)\s+(?:a\s+)?pdf\b/i.test(lower) &&
+    (/\b(?:generate|create|produce|compile|export|make|draft|build)\b[^.?!]*\b(?:powerpoint|pptx|presentation|slide\s+deck|slides)\b/i.test(lower) ||
+    /\b(?:as|in|into)\s+(?:a\s+)?(?:powerpoint|pptx(?:\s+file)?|slide\s+deck)\b/i.test(lower));
+  const hasPptx = deliverables.some((f) => f.toLowerCase().endsWith(".pptx"));
+  if (requestsPptx && !hasPptx) {
+    const name = /\bdeck\b/i.test(lower) ? "deck.pptx" : "presentation.pptx";
     if (!negatedFiles.has(name)) deliverables.push(name);
   }
 

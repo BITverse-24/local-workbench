@@ -64,7 +64,7 @@ type RunVerificationReport = import("../../backend/src/shared/contracts.js").Run
 interface ArtifactRef {
   artifactId: string;
   runId: string;
-  kind: "docx" | "pdf" | "xlsx" | "csv" | "txt" | "json" | "md";
+  kind: "docx" | "pdf" | "xlsx" | "csv" | "txt" | "json" | "md" | "pptx";
   filename: string;
   relativePath: string;
   sizeBytes: number;
