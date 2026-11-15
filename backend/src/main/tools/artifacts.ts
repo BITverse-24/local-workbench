@@ -15,7 +15,10 @@ import {
   TextRun,
   WidthType,
 } from "docx";
+import JSZip from "jszip";
 import { extractDocxText } from "./document-reader.js";
+import { buildPptxBuffer, parseSlideDeckSpec, type SlideDeckSpec } from "./pptx-builder.js";
+import { renderHtmlToPdf, wrapMarkdownAsHtmlDocument } from "../run/html-renderer.js";
 import { artifactRef, resolveRunPath, writeRunFile, dataRoot, runRoot } from "../run/filesystem.js";
 import type { ArtifactKind, ArtifactRef, PythonExecutionResult } from "../../shared/contracts.js";
 
@@ -53,6 +56,7 @@ export function inferArtifactKind(filename: string): ArtifactKind {
   const ext = path.extname(filename).toLowerCase().replace(/^\./, "");
   if (["xlsx", "xls"].includes(ext)) return "xlsx";
   if (["docx", "doc"].includes(ext)) return "docx";
+  if (["pptx", "ppt"].includes(ext)) return "pptx";
   if (["csv"].includes(ext)) return "csv";
   if (["json"].includes(ext)) return "json";
   if (["md", "markdown"].includes(ext)) return "md";
@@ -211,6 +215,83 @@ export async function verifyArtifactFile(
       result.details.contentMatch = true;
     } catch (err: any) {
       result.details.error = `Failed to open or parse DOCX package: ${err?.message || String(err)}`;
+      return result;
+    }
+  } else if (kind === "pptx") {
+    try {
+      const bytes = readFileSync(filePath);
+      const zip = await JSZip.loadAsync(bytes, { checkCRC32: true });
+      result.checks.parserOpened = true;
+
+      if (!zip.file("[Content_Types].xml") || !zip.file("ppt/presentation.xml")) {
+        result.details.error = "PPTX package is missing required OOXML entries ([Content_Types].xml or ppt/presentation.xml)";
+        return result;
+      }
+
+      const slideFiles = Object.keys(zip.files)
+        .filter((name) => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
+        .sort();
+      if (slideFiles.length === 0) {
+        result.details.error = "PPTX presentation contains zero slides";
+        return result;
+      }
+
+      let nonEmptyTextChars = 0;
+      for (const slideName of slideFiles) {
+        const xml = await zip.file(slideName)!.async("string");
+        const textRuns = xml.match(/<a:t(?:\s[^>]*)?>([^<]+)<\/a:t>/g) ?? [];
+        for (const run of textRuns) {
+          nonEmptyTextChars += run.replace(/<[^>]+>/g, "").trim().length;
+        }
+      }
+
+      if (nonEmptyTextChars < 5 && !options?.allowEmpty) {
+        result.details.error = "PPTX slides contain no readable text";
+        return result;
+      }
+
+      result.checks.structuralValid = true;
+      result.details.sheetCount = slideFiles.length;
+      result.details.contentMatch = true;
+    } catch (err: any) {
+      result.details.error = `Failed to parse PPTX archive: ${err?.message || String(err)}`;
+      return result;
+    }
+  } else if (kind === "pdf") {
+    try {
+      const bytes = readFileSync(filePath);
+      const pdfjs = (await import("pdfjs-dist/legacy/build/pdf.mjs").catch(() => import("pdfjs-dist"))) as any;
+      const loading = pdfjs.getDocument({
+        data: new Uint8Array(bytes),
+        useSystemFonts: true,
+        isEvalSupported: false,
+        disableFontFace: true,
+      });
+      const doc = await loading.promise;
+      result.checks.parserOpened = true;
+      try {
+        if (!doc.numPages || doc.numPages < 1) {
+          result.details.error = "PDF document contains zero pages";
+          return result;
+        }
+        let textChars = 0;
+        for (let p = 1; p <= Math.min(doc.numPages, 20); p++) {
+          const page = await doc.getPage(p);
+          const content = await page.getTextContent();
+          textChars += content.items.map((it: any) => String(it.str ?? "")).join("").trim().length;
+        }
+        if (textChars < 5 && !options?.allowEmpty) {
+          result.details.error = "PDF document appears blank (no extractable text)";
+          return result;
+        }
+        result.checks.structuralValid = true;
+        result.details.sheetCount = doc.numPages;
+        result.details.contentMatch = true;
+      } finally {
+        await loading.destroy();
+      }
+    } catch (err: any) {
+      result.details.error = `Failed to parse PDF document: ${err?.message || String(err)}`;
       return result;
     }
   } else if (kind === "json") {
@@ -1323,6 +1404,86 @@ export async function generateDocx(
   try { rmSync(tempPath, { force: true }); } catch {}
 
   const art = artifactRef(runId, "docx", name, rel);
+  art.verified = true;
+  art.verificationDetails = verification.details;
+  return art;
+}
+
+/** Generate, verify, and promote a native editable .pptx presentation from a Semantic Slide Spec. */
+export async function generatePptx(
+  runId: string,
+  rawSpecContent: string | Record<string, unknown>,
+  requestedFilename?: string,
+  fallbackTitle = "Presentation",
+): Promise<{ artifact: ArtifactRef; spec: SlideDeckSpec; warnings: string[] }> {
+  const spec = parseSlideDeckSpec(rawSpecContent, fallbackTitle);
+  const { buffer, slideCount, warnings } = await buildPptxBuffer(spec);
+
+  let candidate = requestedFilename?.trim() || "presentation.pptx";
+  if (!/\.pptx$/i.test(candidate)) {
+    candidate = candidate.replace(/\.[^.]+$/, "") + ".pptx";
+  }
+  const name = /^[A-Za-z0-9][A-Za-z0-9._-]*\.pptx$/i.test(candidate) ? candidate : "presentation.pptx";
+
+  const tempName = `staging-${randomUUID()}-${name}`;
+  writeRunFile(runId, "intermediate", tempName, buffer, true);
+  const tempPath = resolveRunPath(runId, `intermediate/${tempName}`, "intermediate");
+
+  const verification = await verifyArtifactFile(tempPath, {
+    runId,
+    expectedKind: "pptx",
+  });
+
+  if (!verification.valid) {
+    try { rmSync(tempPath, { force: true }); } catch {}
+    throw new Error(`Artifact verification failed for PPTX "${name}": ${verification.details.error}`);
+  }
+
+  const rel = writeRunFile(runId, "output", name, buffer, true);
+  try { rmSync(tempPath, { force: true }); } catch {}
+
+  const art = artifactRef(runId, "pptx", name, rel);
+  art.verified = true;
+  art.verificationDetails = { ...verification.details, slideCount, warnings };
+  writeRunFile(runId, "intermediate", `${art.artifactId}.slides.json`, JSON.stringify(spec), true);
+  return { artifact: art, spec, warnings };
+}
+
+/** Generate, verify, and promote a .pdf presentation/report via sandboxed Electron Chromium HTML-to-PDF. */
+export async function generatePdfFromHtml(
+  runId: string,
+  rawHtmlOrMarkdown: string,
+  requestedFilename?: string,
+  fallbackTitle = "Presentation",
+): Promise<ArtifactRef> {
+  const isHtml = /<(?:!doctype|html|section|style|div|h1|table)\b/i.test(rawHtmlOrMarkdown);
+  const html = isHtml ? rawHtmlOrMarkdown : wrapMarkdownAsHtmlDocument(fallbackTitle, rawHtmlOrMarkdown);
+  const buffer = await renderHtmlToPdf(html, { landscape: true });
+
+  let candidate = requestedFilename?.trim() || "presentation.pdf";
+  if (!/\.pdf$/i.test(candidate)) {
+    candidate = candidate.replace(/\.[^.]+$/, "") + ".pdf";
+  }
+  const name = /^[A-Za-z0-9][A-Za-z0-9._-]*\.pdf$/i.test(candidate) ? candidate : "presentation.pdf";
+
+  const tempName = `staging-${randomUUID()}-${name}`;
+  writeRunFile(runId, "intermediate", tempName, buffer, true);
+  const tempPath = resolveRunPath(runId, `intermediate/${tempName}`, "intermediate");
+
+  const verification = await verifyArtifactFile(tempPath, {
+    runId,
+    expectedKind: "pdf",
+  });
+
+  if (!verification.valid) {
+    try { rmSync(tempPath, { force: true }); } catch {}
+    throw new Error(`Artifact verification failed for PDF "${name}": ${verification.details.error}`);
+  }
+
+  const rel = writeRunFile(runId, "output", name, buffer, true);
+  try { rmSync(tempPath, { force: true }); } catch {}
+
+  const art = artifactRef(runId, "pdf", name, rel);
   art.verified = true;
   art.verificationDetails = verification.details;
   return art;

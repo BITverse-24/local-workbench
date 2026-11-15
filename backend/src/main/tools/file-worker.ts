@@ -56,7 +56,7 @@ const main=async()=>{
     }} finally {await loading.destroy();}
     out.text=out.pages.map(p=>'--- Page '+p.pageNumber+' ---\n'+p.text).join('\n\n');return out;
   }
-  if(kind!=='docx'&&kind!=='xlsx') {
+  if(kind!=='docx'&&kind!=='xlsx'&&kind!=='pptx') {
     out.text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
     if(kind==='json')out.json=JSON.parse(out.text);
     if(kind==='csv'){out.rows=parseCsv(out.text);out.columns=[out.rows[0]??[]];out.rowCount=Math.max(0,out.rows.length-1);}
@@ -91,6 +91,23 @@ const main=async()=>{
       if(tag.name==='w:tbl'){out.columns.push(tableRows[0]??[]);out.rows.push(...tableRows);out.rowCount+=Math.max(0,tableRows.length-1);table=false;}
     });
     if(!out.text.trim())throw new Error('DOCX contains no readable text');
+  }else if(kind==='pptx'){
+    const slideFiles=Object.keys(zip.files).filter(name=>/^ppt\/slides\/slide\d+\.xml$/i.test(name)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    if(!slideFiles.length)throw new Error('PPTX has no slides');
+    out.pages=[];
+    for(let i=0;i<slideFiles.length;i++){
+      let slideText='',para='',inText=false;
+      await xml(slideFiles[i],tag=>{
+        if(tag.name==='a:p')para='';
+        if(tag.name==='a:t')inText=true;
+      },text=>{if(inText)para+=text;},tag=>{
+        if(tag.name==='a:t')inText=false;
+        if(tag.name==='a:p'&&para.trim()){slideText+=(slideText?'\n':'')+para.trim();if(!out.headings[i])out.headings.push(para.trim());}
+      });
+      out.pages.push({pageNumber:i+1,text:slideText});
+    }
+    out.text=out.pages.map(p=>'--- Slide '+p.pageNumber+' ---\n'+p.text).join('\n\n');
+    if(!out.text.trim())throw new Error('PPTX contains no readable text');
   }else{
     const shared=[];let value='',inText=false;
     if(zip.file('xl/sharedStrings.xml'))await xml('xl/sharedStrings.xml',tag=>{if(tag.name==='si')value='';if(tag.name==='t')inText=true;},text=>{if(inText)value+=text;},tag=>{if(tag.name==='t')inText=false;if(tag.name==='si')shared.push(value);});

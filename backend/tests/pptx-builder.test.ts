@@ -1,4 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { describe, it, expect, afterEach } from "vitest";
 import JSZip from "jszip";
 import {
   parseSlideDeckSpec,
@@ -6,6 +10,10 @@ import {
   buildPptxBuffer,
   renderSlideSpecToHtml,
 } from "../src/main/tools/pptx-builder.js";
+import { generatePptx, verifyArtifactFile } from "../src/main/tools/artifacts.js";
+import { parseFileIndependently } from "../src/main/tools/file-worker.js";
+import { enforceStaticHtmlCsp } from "../src/main/run/html-renderer.js";
+import { setDataDir, dataRoot, absoluteDataPath } from "../src/main/run/filesystem.js";
 
 describe("pptx-builder", () => {
   it("parses fenced JSON slide spec and normalizes layout aliases", () => {
@@ -122,5 +130,59 @@ describe("pptx-builder", () => {
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain("Hello &lt;World&gt;");
     expect(html).toContain("<section class=\"slide\">");
+  });
+
+  const tempDirs: string[] = [];
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      try { rmSync(dir, { recursive: true, force: true }); } catch {}
+    }
+  });
+
+  it("generates, verifies, and independently parses a .pptx deliverable in run storage", async () => {
+    const prevDataDir = dataRoot();
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "wb-pptx-"));
+    tempDirs.push(tmp);
+    setDataDir(tmp);
+    try {
+      const runId = randomUUID();
+      const { artifact, spec } = await generatePptx(
+        runId,
+        JSON.stringify({
+          title: "Board Update",
+          theme: "clean_light",
+          slides: [
+            { layout: "title", title: "Board Update", subtitle: "FY26 Q3" },
+            { layout: "bullets", title: "Highlights", bullets: ["ARR grew 34%", "Churn dropped to 1.2%"] },
+          ],
+        }),
+        "board-update.pptx",
+      );
+
+      expect(artifact.kind).toBe("pptx");
+      expect(artifact.filename).toBe("board-update.pptx");
+      expect(artifact.verified).toBe(true);
+      expect(spec.slides).toHaveLength(2);
+
+      const absPath = absoluteDataPath(artifact.relativePath);
+      const verified = await verifyArtifactFile(absPath, { runId, expectedKind: "pptx" });
+      expect(verified.valid).toBe(true);
+      expect(verified.details.sheetCount).toBe(2);
+
+      const parsed = await parseFileIndependently(absPath, "pptx");
+      expect(parsed.pages).toHaveLength(2);
+      expect(parsed.text).toContain("Board Update");
+      expect(parsed.text).toContain("ARR grew 34%");
+    } finally {
+      setDataDir(prevDataDir);
+    }
+  });
+
+  it("strips scripts and injects strict CSP in enforceStaticHtmlCsp", () => {
+    const dirty = "<html><head><title>Deck</title></head><body><script>alert(1)</script><section>Hi</section></body></html>";
+    const safe = enforceStaticHtmlCsp(dirty);
+    expect(safe).not.toContain("<script>");
+    expect(safe).toContain("Content-Security-Policy");
+    expect(safe).toContain("default-src 'none'");
   });
 });

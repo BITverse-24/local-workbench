@@ -16,7 +16,7 @@ import { resolveSafe } from "../harness/path-guard.js";
 import { requestBase } from "../gateway/model-gateway.js";
 import { executePython } from "./python.js";
 import { buildPythonBehaviorValidationRunner, buildPythonReturnValidationRunner } from "./python-contract.js";
-import { generateDocx, generateXlsxFromContent, verifyArtifactFile } from "./artifacts.js";
+import { generateDocx, generatePdfFromHtml, generatePptx, generateXlsxFromContent, verifyArtifactFile } from "./artifacts.js";
 import { resolveRunPath, writeRunFile, artifactRef, dataRoot, absoluteDataPath, createRunDirectories } from "../run/filesystem.js";
 import { extractContentArg, extractPathArg, findFileInRunDirectories } from "./workspace-tools.js";
 import type {
@@ -633,14 +633,14 @@ export const generateDeliverableTool: AgentTool = {
     function: {
       name: "generate_deliverable",
       description:
-        "Generate a requested downloadable file in the run output folder: Word (.docx), Excel (.xlsx), Markdown (.md) or source/text file. Word supports general drafting; tables are optional. Compiles .docx and .xlsx automatically without Python packages. Use type='file' for repaired code. Use ONLY for requested deliverables.",
+        "Generate a requested downloadable file in the run output folder: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF (.pdf), Markdown (.md) or source/text file. Compiles .docx, .xlsx, .pptx, and .pdf automatically. For type='pptx', pass Semantic Slide Spec JSON ({ title, theme: 'clean_light'|'corporate_navy'|'modern_dark'|'warm_editorial', aspectRatio: '16:9'|'4:3', slides: [{ layout: 'title'|'bullets'|'two_column'|'table', ... , speakerNotes? }] }). For type='pdf' presentations, pass complete self-contained HTML/CSS (or Markdown). Use type='file' for repaired code. Use ONLY for requested deliverables.",
       parameters: {
         type: "object",
         properties: {
           type: {
             type: "string",
-            enum: ["docx", "xlsx", "csv", "json", "txt", "md", "file"],
-            description: "'docx' for Word, 'xlsx' for Excel, 'md' for Markdown, 'file' for exact source/text content and filename.",
+            enum: ["docx", "xlsx", "pptx", "pdf", "csv", "json", "txt", "md", "file"],
+            description: "'docx' for Word, 'xlsx' for Excel, 'pptx' for PowerPoint Slide Spec JSON, 'pdf' for HTML/CSS or Markdown PDF, 'md' for Markdown, 'file' for exact source/text content.",
           },
           title: {
             type: "string",
@@ -650,11 +650,11 @@ export const generateDeliverableTool: AgentTool = {
             type: "string",
             format: "multiline",
             description:
-              "Complete Markdown document body, including any requested tables as Markdown, or exact source/text content for type='file'. Do not pass outlines or placeholder text.",
+              "Complete Markdown document body, Semantic Slide Spec JSON for type='pptx', self-contained HTML/CSS (or Markdown) for type='pdf', or exact source/text content for type='file'. Do not pass outlines or placeholder text.",
           },
           filename: {
             type: "string",
-            description: "Desired deliverable filename (e.g. 'approval-note.docx', 'findings.md', 'summary.xlsx').",
+            description: "Desired deliverable filename (e.g. 'approval-note.docx', 'deck.pptx', 'slides.pdf', 'findings.md', 'summary.xlsx').",
           },
         },
         required: ["type"],
@@ -724,20 +724,24 @@ export const generateDeliverableTool: AgentTool = {
           type = "docx";
         } else if (matchingContractD.filename?.endsWith(".xlsx") || matchingContractD.type === "xlsx") {
           type = "xlsx";
+        } else if (matchingContractD.filename?.endsWith(".pptx") || matchingContractD.type === "pptx") {
+          type = "pptx";
+        } else if (matchingContractD.filename?.endsWith(".pdf") || matchingContractD.type === "pdf") {
+          type = "pdf";
         } else if (matchingContractD.type && !type) {
           type = matchingContractD.type;
         }
       }
     }
 
-    if (type !== "file" && content.includes("\\n") && !content.includes("\n")) {
+    if (type !== "file" && type !== "pptx" && type !== "pdf" && content.includes("\\n") && !content.includes("\n")) {
       content = content.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n");
     }
     if (!type) {
-      type = filename.endsWith(".docx") ? "docx" : filename.endsWith(".xlsx") ? "xlsx" : "md";
+      type = filename.endsWith(".docx") ? "docx" : filename.endsWith(".xlsx") ? "xlsx" : filename.endsWith(".pptx") ? "pptx" : filename.endsWith(".pdf") ? "pdf" : "md";
     }
-    if (!["docx", "xlsx", "csv", "json", "txt", "md", "file"].includes(type)) {
-      throw { code: "invalid_arguments", retryable: true, message: `Unsupported deliverable type ${type}. Use docx, xlsx, csv, json, txt, md or file.` };
+    if (!["docx", "xlsx", "pptx", "pdf", "csv", "json", "txt", "md", "file"].includes(type)) {
+      throw { code: "invalid_arguments", retryable: true, message: `Unsupported deliverable type ${type}. Use docx, xlsx, pptx, pdf, csv, json, txt, md or file.` };
     }
     if (!filename) {
       filename = `deliverable.${type}`;
@@ -761,10 +765,14 @@ export const generateDeliverableTool: AgentTool = {
         filename = context.requestedArtifacts[0].filename;
         if (filename.endsWith(".docx")) type = "docx";
         else if (filename.endsWith(".xlsx")) type = "xlsx";
+        else if (filename.endsWith(".pptx")) type = "pptx";
+        else if (filename.endsWith(".pdf")) type = "pdf";
       } else if (stemMatch && stemMatch.filename) {
         filename = stemMatch.filename;
         if (filename.endsWith(".docx")) type = "docx";
         else if (filename.endsWith(".xlsx")) type = "xlsx";
+        else if (filename.endsWith(".pptx")) type = "pptx";
+        else if (filename.endsWith(".pdf")) type = "pdf";
       } else {
         throw { code: "invalid_arguments", retryable: true,
           message: `Use the requested deliverable type and filename: ${context.requestedArtifacts.map((artifact) => artifact.filename).join(", ")}. Received ${filename}.` };
@@ -829,7 +837,9 @@ export const generateDeliverableTool: AgentTool = {
     // Keep provenance from actual document extraction in the exported artifact,
     // even when the model mentions the source only in its chat response.
     const citations = (context.sourceReferences ?? []).map((source) => `${source.filename}, page ${source.page}`);
-    if (citations.length > 0) content += `\n\n## Source documents\n${citations.map((citation) => `- ${citation}`).join("\n")}`;
+    if (citations.length > 0 && type !== "pptx" && type !== "pdf") {
+      content += `\n\n## Source documents\n${citations.map((citation) => `- ${citation}`).join("\n")}`;
+    }
 
     // If content contains template placeholder text ("Markdown table with columns" or "[insert table]"), enrich or reject
     const placeholderTableRegex = /(?:markdown\s+)?table\s+(?:with|of)\s+columns|\[(?:insert\s+)?(?:table|findings|measurements)[^\]]*\]|\((?:insert\s+)?(?:table|findings|measurements)[^)]*\)/i;
@@ -896,6 +906,12 @@ export const generateDeliverableTool: AgentTool = {
     } else if (type === "xlsx") {
       if (!content.trim()) throw new Error("Spreadsheet export requires complete source-derived content.");
       const art = await generateXlsxFromContent(context.runId, content, filename, title);
+      artifacts.push(art);
+    } else if (type === "pptx") {
+      const { artifact } = await generatePptx(context.runId, content, filename, title);
+      artifacts.push(artifact);
+    } else if (type === "pdf") {
+      const art = await generatePdfFromHtml(context.runId, content, filename, title);
       artifacts.push(art);
     } else {
       createRunDirectories(context.runId);
