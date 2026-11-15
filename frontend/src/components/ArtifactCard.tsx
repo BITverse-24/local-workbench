@@ -66,6 +66,9 @@ function getBadgeStyle(kind: string, filename?: string): { label: string; badgeC
     case "docx":
     case "doc":
       return { label: "Word", badgeClass: neutralClass, iconColor: "text-[var(--text-secondary)]" };
+    case "pptx":
+    case "ppt":
+      return { label: "PowerPoint", badgeClass: neutralClass, iconColor: "text-[var(--text-secondary)]" };
     case "pdf":
       return { label: "PDF", badgeClass: neutralClass, iconColor: "text-[var(--text-secondary)]" };
     case "xlsx":
@@ -378,12 +381,20 @@ export default function ArtifactCard({ artifact, onSave }: ArtifactCardProps) {
   const isMarkdown = fileExt === "md" || artifact.kind === "md";
   const [expanded, setExpanded] = useState(false);
   const [content, setContent] = useState<string | null>(artifact.content ?? null);
+  const [previewSlides, setPreviewSlides] = useState<Array<{ index: number; dataUrl: string }>>(artifact.previewSlides ?? []);
+  const [activeSlideIdx, setActiveSlideIdx] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"code" | "table" | "markdown">(
     artifact.kind === "csv" ? "table" : isMarkdown ? "markdown" : "code"
   );
+
+  useEffect(() => {
+    if (artifact.previewSlides?.length) {
+      setPreviewSlides(artifact.previewSlides);
+    }
+  }, [artifact.previewSlides]);
 
   useEffect(() => {
     if (artifact.kind === "csv") setViewMode("table");
@@ -393,14 +404,18 @@ export default function ArtifactCard({ artifact, onSave }: ArtifactCardProps) {
 
   const badge = useMemo(() => getBadgeStyle(artifact.kind, artifact.filename), [artifact.kind, artifact.filename]);
   const isTextLike = ["py", "csv", "json", "txt", "md"].includes(fileExt) || artifact.isBinary === false;
+  const isPresentationLike = fileExt === "pptx" || fileExt === "pdf" || artifact.kind === "pptx" || artifact.kind === "pdf";
 
   const handleToggleExpand = useCallback(async () => {
-    if (!expanded && isTextLike && content === null) {
+    if (!expanded && ((isTextLike && content === null) || (isPresentationLike && previewSlides.length === 0))) {
       setLoading(true);
       try {
         const full = await wb.getArtifact({ runId: artifact.runId, artifactId: artifact.artifactId });
         if (full?.content) {
           setContent(full.content);
+        }
+        if (full?.previewSlides?.length) {
+          setPreviewSlides(full.previewSlides);
         }
       } catch (err) {
         console.error("Failed to load artifact content:", err);
@@ -409,7 +424,7 @@ export default function ArtifactCard({ artifact, onSave }: ArtifactCardProps) {
       }
     }
     setExpanded((prev) => !prev);
-  }, [expanded, isTextLike, content, artifact.runId, artifact.artifactId]);
+  }, [expanded, isTextLike, isPresentationLike, content, previewSlides.length, artifact.runId, artifact.artifactId]);
 
   const handleCopy = useCallback(async () => {
     try {
@@ -640,6 +655,56 @@ export default function ArtifactCard({ artifact, onSave }: ArtifactCardProps) {
             </div>
           ) : isTextLike && !content ? (
             <div className="p-6 text-center text-xs text-[var(--text-tertiary)]">File content is empty or unavailable.</div>
+          ) : isPresentationLike && previewSlides.length > 0 ? (
+            <div className="p-4 space-y-3">
+              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <span>{previewSlides.length} {previewSlides.length === 1 ? "slide" : "slides"} • {formatSize(artifact.sizeBytes)}</span>
+                <span className="text-[11px] text-[var(--text-tertiary)]">Click a thumbnail to inspect</span>
+              </div>
+              <div className="flex gap-3 overflow-x-auto pb-2">
+                {previewSlides.map((slide, idx) => (
+                  <button
+                    key={slide.index}
+                    type="button"
+                    onClick={() => setActiveSlideIdx(activeSlideIdx === idx ? null : idx)}
+                    className={`shrink-0 rounded-[var(--radius-sm)] border overflow-hidden transition-all text-left bg-[var(--bg-surface)] ${
+                      activeSlideIdx === idx
+                        ? "border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30"
+                        : "border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                    }`}
+                    style={{ width: 176 }}
+                  >
+                    <img
+                      src={slide.dataUrl}
+                      alt={`Slide ${slide.index}`}
+                      className="w-full h-24 object-cover bg-white"
+                    />
+                    <div className="px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
+                      Slide {slide.index}
+                    </div>
+                  </button>
+                ))}
+              </div>
+              {activeSlideIdx !== null && previewSlides[activeSlideIdx] && (
+                <div className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
+                  <div className="flex items-center justify-between px-1 pb-1.5 text-xs text-[var(--text-secondary)]">
+                    <span className="font-medium">Slide {previewSlides[activeSlideIdx].index} of {previewSlides.length}</span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSlideIdx(null)}
+                      className="text-[11px] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <img
+                    src={previewSlides[activeSlideIdx].dataUrl}
+                    alt={`Slide ${previewSlides[activeSlideIdx].index} full preview`}
+                    className="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-white"
+                  />
+                </div>
+              )}
+            </div>
           ) : (
             /* Binary File Aesthetic Card */
             <div className="p-5 flex items-center gap-4">

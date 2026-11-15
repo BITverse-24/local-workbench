@@ -103,13 +103,13 @@ function migrateArtifactsSchema(db: Db): void {
   if (!row?.sql) return;
   const columns = db.prepare("PRAGMA table_info(artifacts)").all() as Array<{ name: string }>;
   const hasSha256 = columns.some((column) => column.name === "sha256");
-  if (!row.sql.includes("'txt'") || !row.sql.includes("'md'")) {
+  if (!row.sql.includes("'txt'") || !row.sql.includes("'md'") || !row.sql.includes("'pptx'")) {
     db.pragma("foreign_keys = OFF");
     db.exec(`
       CREATE TABLE artifacts_new (
         artifact_id   TEXT PRIMARY KEY,
         run_id        TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
-        kind          TEXT NOT NULL CHECK (kind IN ('docx','pdf','xlsx','csv','txt','json','md')),
+        kind          TEXT NOT NULL CHECK (kind IN ('docx','pdf','xlsx','csv','txt','json','md','pptx')),
         filename      TEXT NOT NULL,
         relative_path TEXT NOT NULL,
         size_bytes    INTEGER NOT NULL DEFAULT 0,

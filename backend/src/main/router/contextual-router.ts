@@ -16,7 +16,7 @@ import { SuccessMarkerSchema } from "../run/contract.js";
 export const RawExpectedDeliverableSchema = z.object({
   filename: z.string().optional(),
   filenameRequired: z.boolean().optional(),
-  type: z.enum(["docx", "xlsx", "csv", "pdf", "md", "json", "file"]).default("file"),
+  type: z.enum(["docx", "xlsx", "csv", "pdf", "md", "json", "pptx", "file"]).default("file"),
   description: z.string().optional(),
 });
 
@@ -130,7 +130,7 @@ export const SEMANTIC_INTENT_RESPONSE_SCHEMA = {
       workspaceMutationRequested: { type: "boolean" },
       expectedDeliverables: { type: "array", items: { type: "object", properties: {
         filename: { type: "string" }, filenameRequired: { type: "boolean" },
-        type: { type: ["string", "null"], enum: ["docx", "xlsx", "csv", "pdf", "md", "json", "file", null] },
+        type: { type: ["string", "null"], enum: ["docx", "xlsx", "csv", "pdf", "md", "json", "pptx", "file", null] },
       }, required: ["type"] } },
       targetFiles: { type: "array", items: { type: "string" } },
       protectedPaths: { type: "array", items: { type: "string" } },
@@ -148,7 +148,7 @@ Required keys: requestedAction, responseMode, primaryGoal (six words), workspace
 requestedAction: inspect = read, compare or assess existing sources; modify_software = change executable software; draft = author new document content; execute = run a command; explain = discuss without inspecting sources.
 A request to identify problems or recommend corrections is inspect. Recommendations do not authorize software changes. modify_software requires a request to change software itself. An attachment alone does not determine the action.
 responseMode: chat, files, or chat_and_files. Default to chat. Implementation help, tutorials, walkthroughs, sample code and text drafts belong in chat unless the user asks for a document or saved file. "Help me implement it myself" is explain + chat, not software modification or document drafting. A technical topic does not request an artifact. An answer, table, review or recommendations can be given in chat; do not invent a downloadable file. Authoring a requested document or returning repaired source requires files. For requested files use chat_and_files unless the user requests files only.
-expectedDeliverables: [] for chat; otherwise [{filename,type}]. type records the explicitly requested format: docx/xlsx/csv/pdf/md/json/file. For an authored document with no specified format use type=null; the runtime supplies its Word default. Do not infer Markdown from chat display. Use file for returned source code. filenameRequired=true only for an explicitly requested name.
+expectedDeliverables: [] for chat; otherwise [{filename,type}]. type records the explicitly requested format: docx/xlsx/csv/pdf/md/json/pptx/file. For an authored document with no specified format use type=null; the runtime supplies its Word default. Do not infer Markdown from chat display. Use file for returned source code. filenameRequired=true only for an explicitly requested name.
 Attached software repair returns a corrected source file, separate from workspace edits. Set validationRequested=true when execution or testing is requested. Preserve the existing interface.
 workspaceMutationRequested=true ONLY for requested workspace edits. An active workspace grants no edit permission. Then populate targetFiles and workspaceOperations [{operation:write/delete/execute/mutate,targetPath}]. Otherwise omit them.
 Use available sources and retrieval to obtain evidence. Content not yet retrieved is not missing user information. Report ambiguity only for information that the available sources and tools cannot supply.
@@ -172,7 +172,7 @@ export function validateAndNormalizeIntent(
   // This guard can only remove operations; it never grants new permissions.
   const selfDirectedHelp = /\b(?:help|teach|guide|show|walk)\b[\s\S]*\b(?:myself|on\s+my\s+own)\b/i.test(context.userPrompt);
   const explicitOutputOrOperation = /\b(?:save|export|download|attach)\b/i.test(context.userPrompt) ||
-    /\b(?:create|generate|write|draft|produce|return|provide)\b[^?!\n]*\b(?:files?|documents?|reports?|notes?|memos?|letters?|workbooks?|spreadsheets?|artifacts?|word|excel|docx|xlsx|pdf|csv|markdown|[\w/-]+\.[a-z0-9]{1,10})\b/i.test(context.userPrompt) ||
+    /\b(?:create|generate|write|draft|produce|return|provide|build)\b[^?!\n]*\b(?:files?|documents?|reports?|notes?|memos?|letters?|workbooks?|spreadsheets?|presentations?|decks?|slides?|artifacts?|word|excel|powerpoint|docx|xlsx|pptx|pdf|csv|markdown|[\w/-]+\.[a-z0-9]{1,10})\b/i.test(context.userPrompt) ||
     /\b(?:edit|modify|patch|update|delete|run|execute)\b[^?!\n]*\b(?:workspace|repository|repo|files?|commands?|tests?|[\w/-]+\.[a-z0-9]{1,10})\b/i.test(context.userPrompt);
   if (raw && typeof raw === "object" && selfDirectedHelp && !explicitOutputOrOperation) {
     raw = { ...raw, requestedAction: "explain", responseMode: "chat", intentType: "general_qa", taskType: "draft",
@@ -185,11 +185,11 @@ export function validateAndNormalizeIntent(
     let value = raw as Record<string, any>;
     // Only the latest user request can add an export. Workspace edits and
     // references to previous output do not request another document by default.
-    const outputRequest = /\b(?:create|generate|write|draft|produce|make|save|export|download|return|provide|put|deliver|prepare|render)\b[\s\S]*(?:\b(?:documents?|reports?|notes?|memos?|letters?|workbooks?|spreadsheets?|artifacts?|word|excel|docx|xlsx|pdf|csv|markdown|json|files?)\b|[\w/-]+\.[a-z0-9]{1,10}\b)/i.test(context.userPrompt) ||
-      /\b(?:as|in|into)\s+(?:an?\s+)?(?:word|excel|docx|xlsx|pdf|csv|markdown|json)\b/i.test(context.userPrompt);
+    const outputRequest = /\b(?:create|generate|write|draft|produce|make|save|export|download|return|provide|put|deliver|prepare|render|build)\b[\s\S]*(?:\b(?:documents?|reports?|notes?|memos?|letters?|workbooks?|spreadsheets?|presentations?|decks?|slides?|artifacts?|word|excel|powerpoint|docx|xlsx|pptx|pdf|csv|markdown|json|files?)\b|[\w/-]+\.[a-z0-9]{1,10}\b)/i.test(context.userPrompt) ||
+      /\b(?:as|in|into)\s+(?:an?\s+)?(?:word|excel|powerpoint|docx|xlsx|pptx|pdf|csv|markdown|json)\b/i.test(context.userPrompt);
     const workspaceOnly = value.workspaceMutationRequested && /\b(?:workspace|repository|repo|project)\b/i.test(context.userPrompt) &&
       !/\b(?:export|download|attach|deliver|return)\b/i.test(context.userPrompt) &&
-      !/\b(?:create|generate|draft|produce|make|prepare|render)\b[^.!?\n]*\b(?:documents?|reports?|notes?|memos?|letters?|workbooks?|spreadsheets?|word|excel|docx|xlsx|pdf)\b/i.test(context.userPrompt);
+      !/\b(?:create|generate|draft|produce|make|prepare|render)\b[^.!?\n]*\b(?:documents?|reports?|notes?|memos?|letters?|workbooks?|spreadsheets?|presentations?|decks?|slides?|word|excel|powerpoint|docx|xlsx|pptx|pdf)\b/i.test(context.userPrompt);
     if (workspaceOnly || (!outputRequest && Array.isArray(value.expectedDeliverables) && value.expectedDeliverables.some((d: any) => d.type !== "file"))) {
       const inspection = value.requestedAction === "inspect" || value.intentType === "file_inspection";
       value = { ...value, responseMode: "chat", expectedDeliverables: [],
@@ -198,26 +198,28 @@ export function validateAndNormalizeIntent(
         chatResponseOnly: value.chatResponseOnly === true || (!value.workspaceMutationRequested && !inspection),
         ...(value.requestedAction === "draft" ? { requestedAction: value.workspaceMutationRequested ? "modify_software" : "explain" } : {}) };
     }
-    const outputName = context.userPrompt.match(/\b(?:as|named|to|create|generate|write|return|export|save)\s+(?:(?:a|an|the)\s+)?(?:(?:deliverable|output)\s+)?(?:(?:file|document|report|artifact)\s+)?[`"']?([\w./-]+\.([a-z0-9]{1,10}))\b/i);
+    const outputName = context.userPrompt.match(/\b(?:as|named|to|create|generate|write|return|export|save|build)\s+(?:(?:a|an|the)\s+)?(?:(?:deliverable|output)\s+)?(?:(?:file|document|report|artifact|presentation|deck|slides)\s+)?[`"']?([\w./-]+\.([a-z0-9]{1,10}))\b/i);
     if (!workspaceOnly && outputRequest && outputName) {
       const extension = outputName[2].toLowerCase();
-      const type = ["docx", "xlsx", "csv", "pdf", "md", "json"].includes(extension) ? extension : "file";
+      const type = ["docx", "xlsx", "pptx", "csv", "pdf", "md", "json"].includes(extension) ? extension : "file";
       const existing = Array.isArray(value.expectedDeliverables) && value.expectedDeliverables.length === 1 ? value.expectedDeliverables[0] : {};
-      value = { ...value, responseMode: value.responseMode === "chat" ? "document" : value.responseMode,
+      value = { ...value,
+        requestedAction: value.requestedAction === "explain" ? "draft" : value.requestedAction,
+        responseMode: value.responseMode === "chat" ? "chat_and_files" : value.responseMode,
         expectedDeliverables: [{ ...existing, filename: outputName[1], filenameRequired: true, type }] };
     }
-    const requestedFormat = context.userPrompt.match(/\b(?:as|in|into|to|create|generate|export|make)\s+(?:an?\s+)?(word|docx|excel|xlsx|csv|json|pdf|markdown|md)\b|\b(word|docx|excel|xlsx|csv|json|pdf|markdown|md)\s+(?:artifacts?|files?|documents?|reports?|workbooks?|spreadsheets?)\b/i);
+    const requestedFormat = context.userPrompt.match(/\b(?:as|in|into|to|create|generate|export|make)\s+(?:an?\s+)?(word|docx|excel|xlsx|powerpoint|pptx|presentation|slide\s+deck|csv|json|pdf|markdown|md)\b|\b(word|docx|excel|xlsx|powerpoint|pptx|csv|json|pdf|markdown|md)\s+(?:artifacts?|files?|documents?|reports?|workbooks?|spreadsheets?|presentations?|decks?)\b/i);
     if (!workspaceOnly && outputRequest && !outputName && value.expectedDeliverables?.length === 1 && requestedFormat) {
-      const label = (requestedFormat[1] ?? requestedFormat[2]).toLowerCase();
-      const format = ({ word: "docx", excel: "xlsx", markdown: "md" } as Record<string,string>)[label] ?? label;
+      const label = (requestedFormat[1] ?? requestedFormat[2]).toLowerCase().replace(/\s+/g, " ");
+      const format = ({ word: "docx", excel: "xlsx", markdown: "md", powerpoint: "pptx", presentation: "pptx", "slide deck": "pptx" } as Record<string,string>)[label] ?? label;
       const item = value.expectedDeliverables[0];
       value = { ...value, expectedDeliverables: [{ ...item, type: format,
         filename: typeof item.filename === "string" && !item.filenameRequired ? `${path.basename(item.filename, path.extname(item.filename))}.${format}` : item.filename }] };
     }
-    const deniedOutput = /\b(?:do\s+not|don'?t|never|without|no)\s+(?:(?:create|generate|export|produce|make|attach|download|return|save)\s+)?(?:an?\s+|any\s+|new\s+)*(files?|artifacts?|downloads?|documents?|reports?|word|docx|excel|xlsx|csv|json|pdf|markdown|md)\b/gi;
+    const deniedOutput = /\b(?:do\s+not|don'?t|never|without|no)\s+(?:(?:create|generate|export|produce|make|attach|download|return|save)\s+)?(?:an?\s+|any\s+|new\s+)*(files?|artifacts?|downloads?|documents?|reports?|word|docx|excel|xlsx|powerpoint|pptx|presentations?|csv|json|pdf|markdown|md)\b/gi;
     for (const denied of context.userPrompt.matchAll(deniedOutput)) {
       const label = denied[1].toLowerCase();
-      const format = ({ word: "docx", excel: "xlsx", markdown: "md" } as Record<string,string>)[label] ?? label;
+      const format = ({ word: "docx", excel: "xlsx", markdown: "md", powerpoint: "pptx", presentation: "pptx", presentations: "pptx" } as Record<string,string>)[label] ?? label;
       if (Array.isArray(value.expectedDeliverables)) value = { ...value, expectedDeliverables: value.expectedDeliverables.filter((d: any) =>
         !/^(?:files?|artifacts?|downloads?|documents?|reports?)$/.test(label) && d.type !== format) };
     }
@@ -241,7 +243,7 @@ export function validateAndNormalizeIntent(
         if (item?.type !== null) return item;
         const explicitName = typeof item.filename === "string" && context.userPrompt.includes(item.filename) && item.filenameRequired === true;
         const extension = explicitName ? path.extname(item.filename).slice(1).toLowerCase() : "";
-        const type = ["docx", "xlsx", "csv", "pdf", "md", "json"].includes(extension) ? extension : "docx";
+        const type = ["docx", "xlsx", "pptx", "csv", "pdf", "md", "json"].includes(extension) ? extension : "docx";
         return { ...item, type, filename: typeof item.filename === "string" && !explicitName ? `${path.basename(item.filename, path.extname(item.filename))}.${type}` : item.filename };
       }) : value.expectedDeliverables,
     };
@@ -400,7 +402,7 @@ export function validateAndNormalizeIntent(
         continue;
       }
       const ext = t.split(".").pop()?.toLowerCase();
-      const type: ExpectedDeliverableSpec["type"] = ext === "docx" ? "docx" : ext === "xlsx" ? "xlsx" : ext === "csv" ? "csv" : ext === "json" ? "json" : ext === "md" ? "md" : "file";
+      const type: ExpectedDeliverableSpec["type"] = ext === "docx" ? "docx" : ext === "xlsx" ? "xlsx" : ext === "pptx" ? "pptx" : ext === "pdf" ? "pdf" : ext === "csv" ? "csv" : ext === "json" ? "json" : ext === "md" ? "md" : "file";
       if (!expectedDeliverables.some(d => d.filename?.toLowerCase() === t.toLowerCase())) {
         expectedDeliverables.push({ type, filename: t });
       }
@@ -626,7 +628,7 @@ LATEST USER REQUEST:
             ambiguityDetails: { type: "string" },
             primaryGoal: { type: "string" }, workspaceMutationRequested: { type: "boolean" },
             expectedDeliverables: { type: "array", items: { type: "object", properties: {
-              filename: { type: "string" }, type: { type: ["string", "null"], enum: ["docx", "xlsx", "csv", "pdf", "md", "json", "file", null] },
+              filename: { type: "string" }, type: { type: ["string", "null"], enum: ["docx", "xlsx", "pptx", "csv", "pdf", "md", "json", "file", null] },
               filenameRequired: { type: "boolean" },
             }, required: ["type"] } },
           }, required: ["requestedAction", "responseMode", "primaryGoal", "workspaceMutationRequested", "expectedDeliverables"],

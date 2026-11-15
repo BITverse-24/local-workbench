@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS confirmations (
 CREATE TABLE IF NOT EXISTS artifacts (
   artifact_id   TEXT PRIMARY KEY,         -- uuid4
   run_id        TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
-  kind          TEXT NOT NULL CHECK (kind IN ('docx','pdf','xlsx','csv','txt','json','md')),
+  kind          TEXT NOT NULL CHECK (kind IN ('docx','pdf','xlsx','csv','txt','json','md','pptx')),
   filename      TEXT NOT NULL,             -- request-derived output filename
   relative_path TEXT NOT NULL,             -- runs/<runId>/output/…
   size_bytes    INTEGER NOT NULL DEFAULT 0,

@@ -20,7 +20,7 @@ export interface SourceInspection {
 export interface ChatTitleEvent { type: "chat_title_changed"; chatId: string; title: string; revision: number }
 export interface InputFileReference { attachmentId: string; filename: string; mediaType: string; columns?: string[]; rowCount?: number; }
 export type OutputMode = "chat" | "artifact" | "chat_and_artifact";
-export type ArtifactKind = "docx" | "pdf" | "xlsx" | "csv" | "txt" | "json" | "md";
+export type ArtifactKind = "docx" | "pdf" | "xlsx" | "csv" | "txt" | "json" | "md" | "pptx";
 export type ResponseFormat =
   | "vision-result"
   | "draft-result"
@@ -141,7 +141,7 @@ export interface ExpectedDeliverableSpec {
   filename?: string;
   /** True only when the user or an authoritative contract specified this exact name. */
   filenameRequired?: boolean;
-  type: "docx" | "xlsx" | "csv" | "pdf" | "md" | "json" | "file";
+  type: "docx" | "xlsx" | "csv" | "pdf" | "md" | "json" | "pptx" | "file";
   description?: string;
 }
 
@@ -292,7 +292,7 @@ export type RunState =
   | "cancelled"
   | "limit_exceeded";
 export interface PendingAction { actionId: string; runId: string; kind: "generate_docx" | "execute_python" | "generate_xlsx" | "plan_approval" | "uncontained_python"; prompt: string; createdAt: string; expiresAt: string; preview?: string; }
-export interface ArtifactRef { artifactId: string; runId: string; kind: ArtifactKind; filename: string; relativePath: string; sizeBytes: number; sha256?: string; createdAt: string; content?: string; isBinary?: boolean; verified?: boolean; verificationDetails?: Record<string, unknown>; }
+export interface ArtifactRef { artifactId: string; runId: string; kind: ArtifactKind; filename: string; relativePath: string; sizeBytes: number; sha256?: string; createdAt: string; content?: string; isBinary?: boolean; verified?: boolean; verificationDetails?: Record<string, unknown>; previewSlides?: Array<{ index: number; dataUrl: string }>; }
 export type VerificationStatus = "passed" | "failed" | "unverified" | "not_applicable" | "skipped";
 export interface VerificationEvidenceRef { kind: "result" | "artifact" | "execution" | "message"; id: string; }
 export interface VerificationTermination { reason: string; criterionIds: string[]; detail: string; nextAction?: string; }

@@ -5,7 +5,7 @@ if (typeof (Promise as any).try !== "function") {
   };
 }
 
-import { app, BrowserWindow, ClipboardItem, clipboard, dialog, ipcMain, Notification, shell, screen } from "electron";
+import { app, BrowserWindow, ClipboardItem, clipboard, dialog, ipcMain, Notification, shell, screen, session } from "electron";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -202,6 +202,44 @@ app.on("activate", () => {
 });
 
 app.whenReady().then(async () => {
+const PDF_RENDER_PARTITION = "ppt-render-isolated";
+let pdfSessionHardened = false;
+
+async function renderStaticHtmlToPdf(html: string, options?: { landscape?: boolean }): Promise<Buffer> {
+  const isoSession = session.fromPartition(PDF_RENDER_PARTITION, { cache: false });
+  if (!pdfSessionHardened) {
+    isoSession.webRequest.onBeforeRequest((details, callback) => {
+      callback({ cancel: !details.url.startsWith("data:") });
+    });
+    pdfSessionHardened = true;
+  }
+  const offscreen = new BrowserWindow({
+    show: false,
+    width: 1280,
+    height: 720,
+    webPreferences: {
+      partition: PDF_RENDER_PARTITION,
+      javascript: false,
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      webSecurity: true,
+    },
+  });
+  try {
+    await offscreen.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+    const pdfBuffer = await offscreen.webContents.printToPDF({
+      landscape: options?.landscape ?? true,
+      printBackground: true,
+      preferCSSPageSize: true,
+      margins: { top: 0, bottom: 0, left: 0, right: 0 },
+    });
+    return Buffer.from(pdfBuffer);
+  } finally {
+    if (!offscreen.isDestroyed()) offscreen.destroy();
+  }
+}
+
   loadDevEnv();
 
   let manager: ReturnType<typeof initBackend> | null = null;
@@ -225,6 +263,7 @@ app.whenReady().then(async () => {
       agentV3Preview: process.env.WORKBENCH_AGENT_V2 !== "true",
       modelsPath: backendPaths.modelsPath,
       schemaPath: backendPaths.schemaPath,
+      renderHtmlToPdf: renderStaticHtmlToPdf,
     }, (wsEvent) => {
       if (win && !win.isDestroyed()) win.webContents.send("workspace:event", wsEvent);
     }, undefined, (chatEvent) => {

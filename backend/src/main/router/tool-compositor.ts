@@ -155,7 +155,7 @@ export function constrainToolsToIntent(
 ): AgentTool[] {
   const formattedDocumentRevision = intent.intentType === "document_drafting" &&
     [...(intent.targetFiles ?? []), ...(intent.expectedDeliverables ?? []).map((d) => d.filename ?? "")]
-      .some((filename) => /\.(?:docx|xlsx|pdf)$/i.test(filename));
+      .some((filename) => /\.(?:docx|xlsx|pptx|pdf)$/i.test(filename));
 
   const isPureChat = Boolean(
     (intent.intentType === "pure_chat" || intent.intentType === "general_qa") &&
