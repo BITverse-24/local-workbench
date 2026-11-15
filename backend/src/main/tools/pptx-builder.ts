@@ -131,6 +131,36 @@ function normalizeSlideObject(raw: Record<string, unknown>): Record<string, unkn
     out.speakerNotes = out.notes;
     delete out.notes;
   }
+  if (out.layout === "bullets" && !Array.isArray(out.bullets)) {
+    if (Array.isArray(out.points)) out.bullets = out.points;
+    else if (Array.isArray(out.items)) out.bullets = out.items;
+  }
+  if (out.layout === "two_column") {
+    const extractCol = (col: unknown): { title?: string; bullets?: string[] } => {
+      if (Array.isArray(col)) return { bullets: col.map(String) };
+      if (col && typeof col === "object") {
+        const c = col as Record<string, unknown>;
+        const b = Array.isArray(c.bullets) ? c.bullets : Array.isArray(c.items) ? c.items : Array.isArray(c.points) ? c.points : undefined;
+        return {
+          title: typeof c.title === "string" ? c.title : typeof c.heading === "string" ? c.heading : undefined,
+          bullets: b?.map(String),
+        };
+      }
+      return {};
+    };
+    if (!Array.isArray(out.leftBullets)) {
+      const l = extractCol(out.left ?? out.leftColumn ?? out.left_column ?? (Array.isArray(out.columns) ? out.columns[0] : undefined));
+      if (l.title && !out.leftTitle) out.leftTitle = l.title;
+      if (l.bullets) out.leftBullets = l.bullets;
+      else if (Array.isArray(out.left_bullets)) out.leftBullets = out.left_bullets;
+    }
+    if (!Array.isArray(out.rightBullets)) {
+      const r = extractCol(out.right ?? out.rightColumn ?? out.right_column ?? (Array.isArray(out.columns) ? out.columns[1] : undefined));
+      if (r.title && !out.rightTitle) out.rightTitle = r.title;
+      if (r.bullets) out.rightBullets = r.bullets;
+      else if (Array.isArray(out.right_bullets)) out.rightBullets = out.right_bullets;
+    }
+  }
   if (out.layout === "table" && Array.isArray(out.rows)) {
     out.rows = out.rows.map((r) =>
       Array.isArray(r) ? r.map((cell) => String(cell ?? "")) : [String(r ?? "")],

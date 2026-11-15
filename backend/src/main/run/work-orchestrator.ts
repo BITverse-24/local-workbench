@@ -565,7 +565,6 @@ export class WorkOrchestrator {
         if(intent.workspaceMutationRequested) throw new Error('Work cannot change a workspace. Select Agent and submit a new request.');
         intent.driverModel=modelId;
         const normalized=normalizeRunContract(context.runId,intent,{mode:'work'});
-        if(normalized.deliverables.some(d=>d.type==='pdf'||d.filename?.endsWith('.pptx'))) throw new Error('Work v1 does not generate PDF or PPTX. Request DOCX, XLSX tables, CSV, JSON, Markdown, or text.');
         let requirements:ArtifactAcceptanceCheck[]=[];
         const requirementFeedback:AgentMessage[]=[];
         for(;;){

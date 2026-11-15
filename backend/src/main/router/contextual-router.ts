@@ -172,7 +172,7 @@ export function validateAndNormalizeIntent(
   // This guard can only remove operations; it never grants new permissions.
   const selfDirectedHelp = /\b(?:help|teach|guide|show|walk)\b[\s\S]*\b(?:myself|on\s+my\s+own)\b/i.test(context.userPrompt);
   const explicitOutputOrOperation = /\b(?:save|export|download|attach)\b/i.test(context.userPrompt) ||
-    /\b(?:create|generate|write|draft|produce|return|provide)\b[^?!\n]*\b(?:files?|documents?|reports?|notes?|memos?|letters?|workbooks?|spreadsheets?|presentations?|decks?|slides?|artifacts?|word|excel|powerpoint|docx|xlsx|pptx|pdf|csv|markdown|[\w/-]+\.[a-z0-9]{1,10})\b/i.test(context.userPrompt) ||
+    /\b(?:create|generate|write|draft|produce|return|provide|build)\b[^?!\n]*\b(?:files?|documents?|reports?|notes?|memos?|letters?|workbooks?|spreadsheets?|presentations?|decks?|slides?|artifacts?|word|excel|powerpoint|docx|xlsx|pptx|pdf|csv|markdown|[\w/-]+\.[a-z0-9]{1,10})\b/i.test(context.userPrompt) ||
     /\b(?:edit|modify|patch|update|delete|run|execute)\b[^?!\n]*\b(?:workspace|repository|repo|files?|commands?|tests?|[\w/-]+\.[a-z0-9]{1,10})\b/i.test(context.userPrompt);
   if (raw && typeof raw === "object" && selfDirectedHelp && !explicitOutputOrOperation) {
     raw = { ...raw, requestedAction: "explain", responseMode: "chat", intentType: "general_qa", taskType: "draft",
@@ -185,7 +185,7 @@ export function validateAndNormalizeIntent(
     let value = raw as Record<string, any>;
     // Only the latest user request can add an export. Workspace edits and
     // references to previous output do not request another document by default.
-    const outputRequest = /\b(?:create|generate|write|draft|produce|make|save|export|download|return|provide|put|deliver|prepare|render)\b[\s\S]*(?:\b(?:documents?|reports?|notes?|memos?|letters?|workbooks?|spreadsheets?|presentations?|decks?|slides?|artifacts?|word|excel|powerpoint|docx|xlsx|pptx|pdf|csv|markdown|json|files?)\b|[\w/-]+\.[a-z0-9]{1,10}\b)/i.test(context.userPrompt) ||
+    const outputRequest = /\b(?:create|generate|write|draft|produce|make|save|export|download|return|provide|put|deliver|prepare|render|build)\b[\s\S]*(?:\b(?:documents?|reports?|notes?|memos?|letters?|workbooks?|spreadsheets?|presentations?|decks?|slides?|artifacts?|word|excel|powerpoint|docx|xlsx|pptx|pdf|csv|markdown|json|files?)\b|[\w/-]+\.[a-z0-9]{1,10}\b)/i.test(context.userPrompt) ||
       /\b(?:as|in|into)\s+(?:an?\s+)?(?:word|excel|powerpoint|docx|xlsx|pptx|pdf|csv|markdown|json)\b/i.test(context.userPrompt);
     const workspaceOnly = value.workspaceMutationRequested && /\b(?:workspace|repository|repo|project)\b/i.test(context.userPrompt) &&
       !/\b(?:export|download|attach|deliver|return)\b/i.test(context.userPrompt) &&
@@ -198,12 +198,14 @@ export function validateAndNormalizeIntent(
         chatResponseOnly: value.chatResponseOnly === true || (!value.workspaceMutationRequested && !inspection),
         ...(value.requestedAction === "draft" ? { requestedAction: value.workspaceMutationRequested ? "modify_software" : "explain" } : {}) };
     }
-    const outputName = context.userPrompt.match(/\b(?:as|named|to|create|generate|write|return|export|save)\s+(?:(?:a|an|the)\s+)?(?:(?:deliverable|output)\s+)?(?:(?:file|document|report|artifact)\s+)?[`"']?([\w./-]+\.([a-z0-9]{1,10}))\b/i);
+    const outputName = context.userPrompt.match(/\b(?:as|named|to|create|generate|write|return|export|save|build)\s+(?:(?:a|an|the)\s+)?(?:(?:deliverable|output)\s+)?(?:(?:file|document|report|artifact|presentation|deck|slides)\s+)?[`"']?([\w./-]+\.([a-z0-9]{1,10}))\b/i);
     if (!workspaceOnly && outputRequest && outputName) {
       const extension = outputName[2].toLowerCase();
       const type = ["docx", "xlsx", "pptx", "csv", "pdf", "md", "json"].includes(extension) ? extension : "file";
       const existing = Array.isArray(value.expectedDeliverables) && value.expectedDeliverables.length === 1 ? value.expectedDeliverables[0] : {};
-      value = { ...value, responseMode: value.responseMode === "chat" ? "document" : value.responseMode,
+      value = { ...value,
+        requestedAction: value.requestedAction === "explain" ? "draft" : value.requestedAction,
+        responseMode: value.responseMode === "chat" ? "chat_and_files" : value.responseMode,
         expectedDeliverables: [{ ...existing, filename: outputName[1], filenameRequired: true, type }] };
     }
     const requestedFormat = context.userPrompt.match(/\b(?:as|in|into|to|create|generate|export|make)\s+(?:an?\s+)?(word|docx|excel|xlsx|powerpoint|pptx|presentation|slide\s+deck|csv|json|pdf|markdown|md)\b|\b(word|docx|excel|xlsx|powerpoint|pptx|csv|json|pdf|markdown|md)\s+(?:artifacts?|files?|documents?|reports?|workbooks?|spreadsheets?|presentations?|decks?)\b/i);

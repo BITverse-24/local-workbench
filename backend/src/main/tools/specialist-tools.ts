@@ -634,7 +634,7 @@ export const generateDeliverableTool: AgentTool = {
     function: {
       name: "generate_deliverable",
       description:
-        "Generate a requested downloadable file in the run output folder: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF (.pdf), Markdown (.md) or source/text file. Compiles .docx, .xlsx, .pptx, and .pdf automatically. For type='pptx', pass Semantic Slide Spec JSON ({ title, theme: 'clean_light'|'corporate_navy'|'modern_dark'|'warm_editorial', aspectRatio: '16:9'|'4:3', slides: [{ layout: 'title'|'bullets'|'two_column'|'table', ... , speakerNotes? }] }). For type='pdf' presentations, pass complete self-contained HTML/CSS (or Markdown). Use type='file' for repaired code. Use ONLY for requested deliverables.",
+        "Generate a requested downloadable file in the run output folder: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF (.pdf), Markdown (.md) or source/text file. Compiles .docx, .xlsx, .pptx, and .pdf automatically. For type='pptx', pass Semantic Slide Spec JSON: { title, theme: 'clean_light'|'corporate_navy'|'modern_dark'|'warm_editorial', aspectRatio: '16:9'|'4:3', slides: [...] } where each slide has speakerNotes? and layout in: 'title' ({layout:'title', title, subtitle?}), 'bullets' ({layout:'bullets', title, bullets:string[], callout?}), 'two_column' ({layout:'two_column', title, leftTitle?, leftBullets:string[], rightTitle?, rightBullets:string[]}), or 'table' ({layout:'table', title, headers:string[], rows:string[][], caption?}). For type='pdf' presentations, pass complete self-contained HTML/CSS (or Markdown). Use type='file' for repaired code. Use ONLY for requested deliverables.",
       parameters: {
         type: "object",
         properties: {
@@ -909,7 +909,13 @@ export const generateDeliverableTool: AgentTool = {
       const art = await generateXlsxFromContent(context.runId, content, filename, title);
       artifacts.push(art);
     } else if (type === "pptx") {
-      const { artifact } = await generatePptx(context.runId, content, filename, title);
+      let generated: Awaited<ReturnType<typeof generatePptx>>;
+      try {
+        generated = await generatePptx(context.runId, content, filename, title);
+      } catch (err) {
+        throw { code: "invalid_arguments", retryable: true, message: err instanceof Error ? err.message : String(err) };
+      }
+      const { artifact } = generated;
       try {
         const { previewSlides } = await rasterizePresentationSlides(context.runId, artifact);
         if (previewSlides.length > 0) artifact.previewSlides = previewSlides;
