@@ -73,7 +73,7 @@ export async function runExecCommand(client: ExecutionClient, opts: ExecCommandO
     }
     const att = await client.registerAttachment({ chatId, sourcePath: abs });
     attachmentIds.push(att.attachmentId);
-    attachmentTokens.push(att.runId);
+    attachmentTokens.push(att.attachmentId);
   }
 
   const msg = await client.sendMessage({
