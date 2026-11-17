@@ -47,7 +47,7 @@ describe("WorkbenchCore API (transport-free)", () => {
       opts?.onChunk?.("Core API chat reply.");
       return {
         ok: true,
-        value: { text: "Core API chat reply.", toolCalls: [] },
+        value: { content: "Core API chat reply.", tool_calls: [] },
         telemetry: { durationMs: 5, tokensIn: 10, tokensOut: 5 },
       };
     };
@@ -81,7 +81,7 @@ describe("WorkbenchCore API (transport-free)", () => {
     const msg = c.chats.sendMessage({ chatId, role: "user", content: "Hello core" });
     const { runId } = await c.runs.start({
       chatId,
-      modelId: "draft-qwen3",
+      selectedModel: "draft-qwen3",
       mode: "chat",
       userMessageId: msg.messageId,
       userText: "Hello core",

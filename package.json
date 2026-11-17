@@ -6,6 +6,9 @@
   "description": "Local Workbench — self-hosted agentic AI desktop app (Electron shell, framework-agnostic backend, React/Vite renderer)",
   "author": "Unpaid_Interns",
   "main": "electron/dist-electron/main.cjs",
+  "bin": {
+    "workbench": "./cli/dist/workbench.cjs"
+  },
   "scripts": {
     "demo": "npm run build:behavioral && node scripts/test-all-flows.cjs",
     "demo:flow-c:release": "npm run build:behavioral && node scripts/release-flow-c.cjs",
@@ -17,15 +20,16 @@
     "dev:frontend": "vite --config frontend/vite.config.ts",
     "dev:electron": "node scripts/dev.cjs --skip-frontend",
     "preview": "npm run build && node scripts/preview.cjs",
-    "build": "npm run build:icons && npm run build:frontend && npm run build:electron",
+    "build": "npm run build:icons && npm run build:frontend && npm run build:electron && npm run build:cli",
     "build:icons": "node scripts/build-icons.cjs",
     "build:frontend": "vite build --config frontend/vite.config.ts",
     "build:electron": "node scripts/build-electron.cjs",
+    "build:cli": "node scripts/build-cli.cjs",
     "prepackage": "node scripts/reset-dev-defaults.cjs",
     "package": "npm run build && electron-builder --config electron/electron-builder.json5",
     "prepackage:dir": "node scripts/reset-dev-defaults.cjs",
     "package:dir": "npm run build && electron-builder --config electron/electron-builder.json5 --dir",
-    "typecheck": "tsc --noEmit -p core/tsconfig.json && tsc --noEmit -p backend/tsconfig.json && tsc --noEmit -p electron/tsconfig.json && tsc --noEmit -p frontend/tsconfig.json",
+    "typecheck": "tsc --noEmit -p core/tsconfig.json && tsc --noEmit -p backend/tsconfig.json && tsc --noEmit -p electron/tsconfig.json && tsc --noEmit -p frontend/tsconfig.json && tsc --noEmit -p cli/tsconfig.json",
     "test": "node scripts/test.cjs",
     "test:replay": "vitest run --config vitest.config.ts backend/tests/cassette.test.ts",
     "eval": "node scripts/eval/eval.cjs run",
