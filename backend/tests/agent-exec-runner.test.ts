@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
-import { runExecTurn, extractScriptCode, EXEC_TOOL } from "../src/main/agent/exec/exec-step.js";
-import { defaultExecObserveState } from "../src/main/agent/exec/exec-policy.js";
-import { ToolDispatcher } from "../src/main/agent/tool-dispatcher.js";
-import type { ToolExecutionContext, AgentTool } from "../src/main/tools/types.js";
-import type { AgentTask, ModelId } from "../src/shared/contracts.js";
-import type { AgentContextPacket } from "../src/main/agent/context-packet.js";
+import { runExecTurn, extractScriptCode, EXEC_TOOL } from "../../core/src/agent/exec/exec-step.js";
+import { defaultExecObserveState } from "../../core/src/agent/exec/exec-policy.js";
+import { ToolDispatcher } from "../../core/src/agent/tool-dispatcher.js";
+import type { ToolExecutionContext, AgentTool } from "../../core/src/tools/types.js";
+import type { AgentTask, ModelId } from "../../core/src/shared/contracts.js";
+import type { AgentContextPacket } from "../../core/src/agent/context-packet.js";
 
 function createMockDispatcher(): ToolDispatcher {
   const tools: AgentTool[] = [

@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { countLocalAgentRequest } from "../src/main/gateway/local-token-counter.js";
+import { countLocalAgentRequest } from "../../core/src/gateway/local-token-counter.js";
 
 let root: string;
 const template = "{{ bos_token }} {% for message in messages %}{{ message.role }} {{ message.content }} {{ eos_token }} {% endfor %}{% if tools %}tools {{ tools | tojson }} {% endif %}{% if add_generation_prompt %}assistant{% endif %}";

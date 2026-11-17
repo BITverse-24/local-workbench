@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from "electron";
-import type { StartRunInput } from "../backend/src/main/run/manager.js";
-import type { ChatTitleEvent } from "../backend/src/shared/contracts.js";
+import type { StartRunInput } from "../core/src/run/manager.js";
+import type { ChatTitleEvent } from "../core/src/shared/contracts.js";
 
 type KnowledgeDocumentInput = {
   doc_id: string;

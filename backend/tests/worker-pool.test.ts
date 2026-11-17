@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { buildRegistryFromRows } from "../src/main/gateway/registry.js";
-import type { ModelConfigRow, ModelRegistryEntry } from "../src/shared/contracts.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { buildRegistryFromRows } from "../../core/src/gateway/registry.js";
+import type { ModelConfigRow, ModelRegistryEntry } from "../../core/src/shared/contracts.js";
 
 describe("ModelGateway Worker Pool & Load Balancing", () => {
   const instanceA: ModelRegistryEntry = {

@@ -3,16 +3,16 @@ import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { initDb, closeDb } from "../src/main/persistence/db.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { createRun } from "../src/main/run/store.js";
-import { validateAndNormalizeIntent } from "../src/main/router/contextual-router.js";
-import { normalizeRunContract, persistRunContract } from "../src/main/run/contract.js";
-import { RunResultStore } from "../src/main/run/result-store.js";
-import { compactConversationHistory, type AgentMessage } from "../src/main/agent/context-manager.js";
-import { addExecutionLedgerBlocker, configureExecutionLedger, getExecutionLedger, initializeExecutionLedger, markAuthorizationPending, markExecutionTokenLimit, prepareExecutionResume, recordAuthorizationDecision, recordExecutionToolOutcome, recordExecutionToolStarted, reopenPartialRun, reconcileInterruptedExecutions, updateExecutionLedgerState, executionLedgerSummary } from "../src/main/run/execution-ledger.js";
-import { getRunVerificationState, registerVerificationPlan, startVerificationAttempt, finishVerificationAttempt, takeAgentVerificationRepair, takeVerificationFullSuiteFallback, recordVerificationUserSkip, recordVerificationEvidence, mandatoryVerificationSatisfied, nextVerificationAction, extractVerificationSkipBasis } from "../src/main/run/verification-controller.js";
-import { transition } from "../src/main/run/store.js";
+import { initDb, closeDb } from "../../core/src/persistence/db.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { createRun } from "../../core/src/run/store.js";
+import { validateAndNormalizeIntent } from "../../core/src/router/contextual-router.js";
+import { normalizeRunContract, persistRunContract } from "../../core/src/run/contract.js";
+import { RunResultStore } from "../../core/src/run/result-store.js";
+import { compactConversationHistory, type AgentMessage } from "../../core/src/agent/context-manager.js";
+import { addExecutionLedgerBlocker, configureExecutionLedger, getExecutionLedger, initializeExecutionLedger, markAuthorizationPending, markExecutionTokenLimit, prepareExecutionResume, recordAuthorizationDecision, recordExecutionToolOutcome, recordExecutionToolStarted, reopenPartialRun, reconcileInterruptedExecutions, updateExecutionLedgerState, executionLedgerSummary } from "../../core/src/run/execution-ledger.js";
+import { getRunVerificationState, registerVerificationPlan, startVerificationAttempt, finishVerificationAttempt, takeAgentVerificationRepair, takeVerificationFullSuiteFallback, recordVerificationUserSkip, recordVerificationEvidence, mandatoryVerificationSatisfied, nextVerificationAction, extractVerificationSkipBasis } from "../../core/src/run/verification-controller.js";
+import { transition } from "../../core/src/run/store.js";
 
 describe("P1-C1 execution ledger", () => {
   let dir: string, runId: string;

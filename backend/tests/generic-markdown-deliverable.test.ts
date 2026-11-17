@@ -2,11 +2,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { mkdtempSync, rmSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { initDb, closeDb, getDb } from "../src/main/persistence/db.js";
-import { RunManager } from "../src/main/run/manager.js";
+import { initDb, closeDb, getDb } from "../../core/src/persistence/db.js";
+import { RunManager } from "../../core/src/run/manager.js";
 import { testModelGateway } from "./helpers/test-model-registry.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import type { ModelRequest, RunEvent } from "../src/shared/contracts.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import type { ModelRequest, RunEvent } from "../../core/src/shared/contracts.js";
 
 describe("Generic Markdown Deliverable Generation", () => {
   let tempRoot: string;

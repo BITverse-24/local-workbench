@@ -13,12 +13,12 @@ const OUT_CJS = path.join(BUILD_DIR, "measure-observe-tokens.cjs");
 fs.writeFileSync(ENTRY_TS, `
 import path from "node:path";
 import fs from "node:fs";
-import { getAllAvailableTools, filterToolsForTurn } from "../../backend/src/main/router/tool-compositor.js";
-import { buildExecutionEnvelope } from "../../backend/src/main/run/envelope.js";
-import { ToolDispatcher } from "../../backend/src/main/agent/tool-dispatcher.js";
-import { conciseAgentTool, FINISH_TOOL } from "../../backend/src/main/agent/context-packet.js";
-import { estimateToolTokens, countTokens } from "../../backend/src/main/agent/context-manager.js";
-import type { CapabilityGroup } from "../../backend/src/shared/contracts.js";
+import { getAllAvailableTools, filterToolsForTurn } from "../../core/src/router/tool-compositor.js";
+import { buildExecutionEnvelope } from "../../core/src/run/envelope.js";
+import { ToolDispatcher } from "../../core/src/agent/tool-dispatcher.js";
+import { conciseAgentTool, FINISH_TOOL } from "../../core/src/agent/context-packet.js";
+import { estimateToolTokens, countTokens } from "../../core/src/agent/context-manager.js";
+import type { CapabilityGroup } from "../../core/src/shared/contracts.js";
 
 async function measure() {
   const driverModelId = "qwen/qwen3.5-9b";

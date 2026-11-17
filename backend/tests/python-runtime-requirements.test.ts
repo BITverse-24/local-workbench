@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { pythonRuntimeRequirement } from '../src/main/run/python-runtime-requirements.js';
-import { hasPythonBehaviorEvidence, reviewEvidenceCatalog, resolveReviewReferences } from '../src/main/run/review-evidence.js';
+import { pythonRuntimeRequirement } from '../../core/src/run/python-runtime-requirements.js';
+import { hasPythonBehaviorEvidence, reviewEvidenceCatalog, resolveReviewReferences } from '../../core/src/run/review-evidence.js';
 
 describe('Runtime requirements and review evidence',()=>{
   it('maps only explicit standalone runtime clauses',()=>{

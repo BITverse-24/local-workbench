@@ -41,7 +41,7 @@ function resolveModels(wanted: string[] | undefined) {
 function driverBase(keep: boolean) {
   return {
     workerBundle: path.join(ROOT, "tests/.runtime/build/worker.cjs"),
-    schemaPath: path.join(ROOT, "backend/src/main/persistence/schema.sql"),
+    schemaPath: path.join(ROOT, "core/src/persistence/schema.sql"),
     embedding: { baseUrl: "http://127.0.0.1:1234/v1", model: "text-embedding-nomic-embed-text-v1.5" },
     keepSandbox: keep,
   };

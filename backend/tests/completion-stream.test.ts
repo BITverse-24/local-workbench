@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readCompletionStream, withoutInlineReasoning } from "../src/main/gateway/completion-stream.js";
+import { readCompletionStream, withoutInlineReasoning } from "../../core/src/gateway/completion-stream.js";
 
 function stream(body: string, byteSize = 11) {
   const bytes = new TextEncoder().encode(body);

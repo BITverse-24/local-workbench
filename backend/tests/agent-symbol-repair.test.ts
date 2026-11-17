@@ -2,12 +2,12 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { tmpdir } from "node:os";
-import { initDb, closeDb } from "../src/main/persistence/db.js";
-import { setDataDir } from "../src/main/run/filesystem.js";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { RunManager } from "../src/main/run/manager.js";
-import { HarnessManager } from "../src/main/harness/harness-manager.js";
-import { getExecutionLedger } from "../src/main/run/execution-ledger.js";
+import { initDb, closeDb } from "../../core/src/persistence/db.js";
+import { setDataDir } from "../../core/src/run/filesystem.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { RunManager } from "../../core/src/run/manager.js";
+import { HarnessManager } from "../../core/src/harness/harness-manager.js";
+import { getExecutionLedger } from "../../core/src/run/execution-ledger.js";
 
 describe("agent-symbol-repair", () => {
   let workRoot: string;

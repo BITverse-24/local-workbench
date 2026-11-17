@@ -4,22 +4,22 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import { AgentTaskRunner } from "../src/main/agent/agent-task-runner.js";
-import { discoverAgentTestPlans } from "../src/main/agent/test-verification.js";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { MutationPolicyGuard } from "../src/main/harness/policy-guard.js";
-import { closeDb, getDb, initDb } from "../src/main/persistence/db.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { addMessage } from "../src/main/persistence/messages.js";
-import { parseTaskInterpretation } from "../src/main/agent/task-interpretation.js";
-import { persistRunContract } from "../src/main/run/contract.js";
-import { getCurrentAgentTask, bindAgentTaskRun } from "../src/main/run/agent-task-store.js";
-import { buildExecutionEnvelope } from "../src/main/run/envelope.js";
-import { getExecutionLedger, initializeExecutionLedger, initializeAgentInterpretationBudget, bindAgentExecutionLedger, updateAgentProgress } from "../src/main/run/execution-ledger.js";
-import { dataRoot, setDataDir } from "../src/main/run/filesystem.js";
-import { RunResultStore } from "../src/main/run/result-store.js";
-import { withRuntimeScope } from "../src/main/run/runtime-scope.js";
-import { createRun, transition } from "../src/main/run/store.js";
+import { AgentTaskRunner } from "../../core/src/agent/agent-task-runner.js";
+import { discoverAgentTestPlans } from "../../core/src/agent/test-verification.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { MutationPolicyGuard } from "../../core/src/harness/policy-guard.js";
+import { closeDb, getDb, initDb } from "../../core/src/persistence/db.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { addMessage } from "../../core/src/persistence/messages.js";
+import { parseTaskInterpretation } from "../../core/src/agent/task-interpretation.js";
+import { persistRunContract } from "../../core/src/run/contract.js";
+import { getCurrentAgentTask, bindAgentTaskRun } from "../../core/src/run/agent-task-store.js";
+import { buildExecutionEnvelope } from "../../core/src/run/envelope.js";
+import { getExecutionLedger, initializeExecutionLedger, initializeAgentInterpretationBudget, bindAgentExecutionLedger, updateAgentProgress } from "../../core/src/run/execution-ledger.js";
+import { dataRoot, setDataDir } from "../../core/src/run/filesystem.js";
+import { RunResultStore } from "../../core/src/run/result-store.js";
+import { withRuntimeScope } from "../../core/src/run/runtime-scope.js";
+import { createRun, transition } from "../../core/src/run/store.js";
 
 function workspaceFiles(root: string, relative = ""): Record<string, string> {
   return Object.fromEntries(readdirSync(path.join(root, relative), { withFileTypes: true }).flatMap(entry => {

@@ -3,16 +3,16 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { captureCommandWorkspaceDigest, commandApprovalDigest, runCommand } from '../src/main/harness/tools/run-command.js';
-import { runCommandTool } from '../src/main/tools/workspace-tools.js';
-import { MutationPolicyGuard } from '../src/main/harness/policy-guard.js';
-import { withRuntimeScope } from '../src/main/run/runtime-scope.js';
-import { executeProcess } from '../src/main/tools/child-process.js';
-import { writeFile } from '../src/main/harness/tools/write-file.js';
-import { deleteFile } from '../src/main/harness/tools/delete-file.js';
-import { validateAgentDependencyChange } from '../src/main/agent/dependency-constraint.js';
+import { captureCommandWorkspaceDigest, commandApprovalDigest, runCommand } from '../../core/src/harness/tools/run-command.js';
+import { runCommandTool } from '../../core/src/tools/workspace-tools.js';
+import { MutationPolicyGuard } from '../../core/src/harness/policy-guard.js';
+import { withRuntimeScope } from '../../core/src/run/runtime-scope.js';
+import { executeProcess } from '../../core/src/tools/child-process.js';
+import { writeFile } from '../../core/src/harness/tools/write-file.js';
+import { deleteFile } from '../../core/src/harness/tools/delete-file.js';
+import { validateAgentDependencyChange } from '../../core/src/agent/dependency-constraint.js';
 
-vi.mock('../src/main/tools/child-process.js', () => ({executeProcess: vi.fn()}));
+vi.mock('../../core/src/tools/child-process.js', () => ({executeProcess: vi.fn()}));
 
 describe('Command publication and approval scopes', () => {
   let root: string, work: string;

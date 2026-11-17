@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { evaluateDrawingComplianceWithModel, ensureGoverningSpecIndexed, extractDrawingAttributes } from "../src/main/grounding/spec-compliance.js";
+import { evaluateDrawingComplianceWithModel, ensureGoverningSpecIndexed, extractDrawingAttributes } from "../../core/src/grounding/spec-compliance.js";
 
 const drawing = { drawingId: "drawing-new", title: "New design", notes: [], observedComponents: [], rawText: "Actual source" };
 

@@ -2,14 +2,14 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { MutationPolicyGuard } from "../src/main/harness/policy-guard.js";
-import { captureCommandWorkspaceDigest, commandApprovalDigest, runCommand } from "../src/main/harness/tools/run-command.js";
-import { withRuntimeScope } from "../src/main/run/runtime-scope.js";
-import { executeProcess } from "../src/main/tools/child-process.js";
+import { MutationPolicyGuard } from "../../core/src/harness/policy-guard.js";
+import { captureCommandWorkspaceDigest, commandApprovalDigest, runCommand } from "../../core/src/harness/tools/run-command.js";
+import { withRuntimeScope } from "../../core/src/run/runtime-scope.js";
+import { executeProcess } from "../../core/src/tools/child-process.js";
 
-vi.mock("../src/main/tools/child-process.js", () => ({ executeProcess: vi.fn() }));
-vi.mock("../src/main/harness/tools/write-file.js", async importOriginal => {
-  const original = await importOriginal<typeof import("../src/main/harness/tools/write-file.js")>();
+vi.mock("../../core/src/tools/child-process.js", () => ({ executeProcess: vi.fn() }));
+vi.mock("../../core/src/harness/tools/write-file.js", async importOriginal => {
+  const original = await importOriginal<typeof import("../../core/src/harness/tools/write-file.js")>();
   return { ...original, writeFile: (...args: Parameters<typeof original.writeFile>) => {
     if (args[1] === "b.txt") throw new Error("simulated write failure");
     return original.writeFile(...args);

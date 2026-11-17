@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import path from "node:path";
 import fs from "node:fs";
-import { findReferencedWorkspaceFiles } from "../src/main/run/manager.js";
-import type { DirEntry } from "../src/main/harness/tools/list-dir.js";
+import { findReferencedWorkspaceFiles } from "../../core/src/run/manager.js";
+import type { DirEntry } from "../../core/src/harness/tools/list-dir.js";
 
 describe("findReferencedWorkspaceFiles", () => {
   it("extracts and loads referenced files using @path and filenames", () => {

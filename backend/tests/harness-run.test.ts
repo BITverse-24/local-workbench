@@ -2,14 +2,14 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdirSync, mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { RunManager } from '../src/main/run/manager.js';
-import { HarnessManager } from '../src/main/harness/harness-manager.js';
-import { closeDb, initDb } from '../src/main/persistence/db.js';
-import { createChat } from '../src/main/persistence/chats.js';
-import { addMessage } from '../src/main/persistence/messages.js';
-import { resolveRunPath } from '../src/main/run/filesystem.js';
+import { RunManager } from '../../core/src/run/manager.js';
+import { HarnessManager } from '../../core/src/harness/harness-manager.js';
+import { closeDb, initDb } from '../../core/src/persistence/db.js';
+import { createChat } from '../../core/src/persistence/chats.js';
+import { addMessage } from '../../core/src/persistence/messages.js';
+import { resolveRunPath } from '../../core/src/run/filesystem.js';
 import { modeGateway, fixtureIntent } from './helpers/mode-gateway.js';
-import type { RunEvent } from '../src/shared/contracts.js';
+import type { RunEvent } from '../../core/src/shared/contracts.js';
 
 describe('Workspace execution through explicit modes', () => {
 

@@ -1,4 +1,4 @@
-import type { executeProcess } from '../../src/main/tools/child-process.js';
+import type { executeProcess } from '../../../core/src/tools/child-process.js';
 
 /** Unit-test transport adapter only. Keeps real fixture commands and assertions,
  * but simulates the sandbox launcher. Real containment is tested separately in

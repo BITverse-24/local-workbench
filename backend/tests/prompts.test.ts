@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CODE_SYSTEM_PROMPT } from "../src/main/run/prompts.js";
+import { CODE_SYSTEM_PROMPT } from "../../core/src/run/prompts.js";
 
 // CODE_SYSTEM_PROMPT is a verbatim copy of ai/code/prompts/coding-prompt.md.
 // The tests pin generic source, interface, and execution guidance.

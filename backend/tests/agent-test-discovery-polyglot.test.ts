@@ -6,10 +6,10 @@ import {
   createAgentVerificationRequest,
   discoverAgentTestPlans,
   parseAgentTestReport,
-} from "../src/main/agent/test-verification.js";
-import { captureCommandWorkspaceDigest, commandApprovalDigest, runCommand } from "../src/main/harness/tools/run-command.js";
-import { MutationPolicyGuard } from "../src/main/harness/policy-guard.js";
-import { withRuntimeScope } from "../src/main/run/runtime-scope.js";
+} from "../../core/src/agent/test-verification.js";
+import { captureCommandWorkspaceDigest, commandApprovalDigest, runCommand } from "../../core/src/harness/tools/run-command.js";
+import { MutationPolicyGuard } from "../../core/src/harness/policy-guard.js";
+import { withRuntimeScope } from "../../core/src/run/runtime-scope.js";
 
 const tempDirs: string[] = [];
 afterEach(() => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { agentMessageSources, interpretationMessages, parseTaskInterpretation } from "../src/main/agent/task-interpretation.js";
-import type { AgentTask } from "../src/shared/contracts.js";
+import { agentMessageSources, interpretationMessages, parseTaskInterpretation } from "../../core/src/agent/task-interpretation.js";
+import type { AgentTask } from "../../core/src/shared/contracts.js";
 
 const messageId = "00000000-0000-4000-8000-000000000001";
 const requirement = (source_id: string, kind = "change") => ({kind,description:"Repair the requested behavior",source_id,checks:[{description:"Check the repair",kind:"review",operation:"semantic",path:null}]});

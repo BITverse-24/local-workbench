@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import type { AgentTask } from "../src/shared/contracts.js";
-import { agentDependencyConstraints, validateAgentDependencyChange } from "../src/main/agent/dependency-constraint.js";
+import type { AgentTask } from "../../core/src/shared/contracts.js";
+import { agentDependencyConstraints, validateAgentDependencyChange } from "../../core/src/agent/dependency-constraint.js";
 
 const text = "Do not add dependencies.";
 const task: AgentTask = {taskId:"task",chatId:"chat",workspace:{root:"/project",registeredAt:"now"},status:"open",current:true,snapshot:{schemaVersion:1,taskId:"task",revision:1,messages:[{id:"message",content:text,disposition:"continue"}],requirements:[{id:"preserve-dependencies",kind:"preserve",description:text,source:{messageId:"message",start:0,end:text.length,quote:text},mandatory:true,dependencies:[],acceptance:[{id:"check",description:text,kind:"review"}],state:"active"}]}};

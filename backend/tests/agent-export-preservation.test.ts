@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { preservesPublicInterface, validatePublicExports } from "../src/main/agent/export-preservation.js";
-import type { AgentTask } from "../src/shared/contracts.js";
+import { preservesPublicInterface, validatePublicExports } from "../../core/src/agent/export-preservation.js";
+import type { AgentTask } from "../../core/src/shared/contracts.js";
 
 describe("Agent public interface preservation",()=>{
   const original=Buffer.from('export function filter() {}\nexport const change = () => {};\n');

@@ -3,16 +3,16 @@ import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, existsSync
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { initDb, closeDb } from "../src/main/persistence/db.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { createRun } from "../src/main/run/store.js";
-import { setDataDir, createRunDirectories, runRoot } from "../src/main/run/filesystem.js";
-import { createWorkFacade } from "../src/main/run/work-exec/work-facade.js";
-import { runWorkScript } from "../src/main/run/work-exec/work-sandbox.js";
-import { workExecTool } from "../src/main/run/work-exec/work-exec-tool.js";
-import type { ToolExecutionContext } from "../src/main/tools/types.js";
-import { RunResultStore } from "../src/main/run/result-store.js";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
+import { initDb, closeDb } from "../../core/src/persistence/db.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { createRun } from "../../core/src/run/store.js";
+import { setDataDir, createRunDirectories, runRoot } from "../../core/src/run/filesystem.js";
+import { createWorkFacade } from "../../core/src/run/work-exec/work-facade.js";
+import { runWorkScript } from "../../core/src/run/work-exec/work-sandbox.js";
+import { workExecTool } from "../../core/src/run/work-exec/work-exec-tool.js";
+import type { ToolExecutionContext } from "../../core/src/tools/types.js";
+import { RunResultStore } from "../../core/src/run/result-store.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
 
 describe("Work Mode Code Mode: WorkFacade & Sandbox", () => {
   let tempDir: string;
@@ -265,7 +265,7 @@ describe("Work Mode Code Mode: WorkFacade & Sandbox", () => {
   });
 
   it("auto-repairs variable shadowing and TDZ initialization in work_exec tool", async () => {
-    const { workExecTool } = await import("../src/main/run/work-exec/work-exec-tool.js");
+    const { workExecTool } = await import("../../core/src/run/work-exec/work-exec-tool.js");
     const runId = randomUUID();
     const inputDir = path.join(runRoot(runId), "input");
     mkdirSync(inputDir, { recursive: true });
@@ -302,7 +302,7 @@ describe("Work Mode Code Mode: WorkFacade & Sandbox", () => {
   });
 
   it("auto-awaits top-level un-awaited async function invocations and IIFEs", async () => {
-    const { workExecTool } = await import("../src/main/run/work-exec/work-exec-tool.js");
+    const { workExecTool } = await import("../../core/src/run/work-exec/work-exec-tool.js");
     const runId = randomUUID();
     const inputDir = path.join(runRoot(runId), "input");
     mkdirSync(inputDir, { recursive: true });
@@ -341,7 +341,7 @@ describe("Work Mode Code Mode: WorkFacade & Sandbox", () => {
   });
 
   it("captures returned values from async functions when text() is not explicitly called", async () => {
-    const { workExecTool } = await import("../src/main/run/work-exec/work-exec-tool.js");
+    const { workExecTool } = await import("../../core/src/run/work-exec/work-exec-tool.js");
     const runId = randomUUID();
     const context: ToolExecutionContext = {
       runId,
@@ -363,8 +363,8 @@ describe("Work Mode Code Mode: WorkFacade & Sandbox", () => {
   });
 
   it("diagnoses filterToolsForTurn for Work Mode", async () => {
-    const { getAllAvailableTools, filterToolsForTurn } = await import("../src/main/router/tool-compositor.js");
-    const { buildExecutionEnvelope } = await import("../src/main/run/envelope.js");
+    const { getAllAvailableTools, filterToolsForTurn } = await import("../../core/src/router/tool-compositor.js");
+    const { buildExecutionEnvelope } = await import("../../core/src/run/envelope.js");
 
     const envelope = buildExecutionEnvelope({
       runId: "test-run",
@@ -410,7 +410,7 @@ describe("Work Mode Code Mode: WorkFacade & Sandbox", () => {
   });
 
   it("extractScriptCode normalizes parseCSV(...).slice(1) to avoid dropping row 0", async () => {
-    const { extractScriptCode } = await import("../src/main/agent/exec/exec-step.js");
+    const { extractScriptCode } = await import("../../core/src/agent/exec/exec-step.js");
     const script = "const rows = parseCSV(catalog.content).slice(1); // Skip header\\ntext(rows.length);";
     const cleaned = extractScriptCode(script);
     expect(cleaned).toBe("const rows = parseCSV(catalog.content); // Skip header\\ntext(rows.length);");

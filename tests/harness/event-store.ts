@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { performance } from "node:perf_hooks";
-import type { RunEvent } from "../../backend/src/shared/contracts.js";
+import type { RunEvent } from "../../core/src/shared/contracts.js";
 import { terminalStates, type EventEnvelope } from "./protocol.js";
 
 export class EventStore {

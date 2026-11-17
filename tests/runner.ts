@@ -54,7 +54,7 @@ export async function runScenario(input: Scenario, options: RunOptions): Promise
   const origin = await relay.start();
   const registry = registryForRelay(options.profile, origin);
   const schemaPath = path.join(box.root, "config", "schema.sql");
-  copyFileSync(path.join(options.runtimeRoot, "backend/src/main/persistence/schema.sql"), schemaPath);
+  copyFileSync(path.join(options.runtimeRoot, "core/src/persistence/schema.sql"), schemaPath);
   const config: WorkerBootConfig = { root: box.root, setup: scenario.setup, campaignType: scenario.campaignType, registry, embedding: { ...options.profile.target.embedding, baseUrl: `${origin}/embedding/v1` }, schemaPath };
   const configPath = path.join(box.root, "config", "boot.json");
   writeFileSync(configPath, JSON.stringify(config));

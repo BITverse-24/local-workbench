@@ -3,13 +3,13 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createServer } from "node:net";
-import { getPythonExecutable, pythonLaunch, probePythonIsolation } from "../src/main/tools/python-runtime.js";
-import { executeProcess } from "../src/main/tools/child-process.js";
-import { getPythonCapability } from "../src/main/tools/execution-capabilities.js";
-import { getCommandCapability, runCommand } from "../src/main/harness/tools/run-command.js";
-import { executePython } from "../src/main/tools/python.js";
-import { createRunDirectories, writeRunFile } from "../src/main/run/filesystem.js";
-import { withRuntimeScope } from "../src/main/run/runtime-scope.js";
+import { getPythonExecutable, pythonLaunch, probePythonIsolation } from "../../core/src/tools/python-runtime.js";
+import { executeProcess } from "../../core/src/tools/child-process.js";
+import { getPythonCapability } from "../../core/src/tools/execution-capabilities.js";
+import { getCommandCapability, runCommand } from "../../core/src/harness/tools/run-command.js";
+import { executePython } from "../../core/src/tools/python.js";
+import { createRunDirectories, writeRunFile } from "../../core/src/run/filesystem.js";
+import { withRuntimeScope } from "../../core/src/run/runtime-scope.js";
 
 // These tests must execute inside the real sandbox. An approved fallback cannot pass.
 describe.runIf(process.platform === "darwin" && existsSync("/usr/bin/sandbox-exec"))("macOS sandbox compatibility and containment", () => {

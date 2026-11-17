@@ -3,12 +3,12 @@ import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { createCanvas } from 'canvas';
-import { RunManager } from '../src/main/run/manager.js';
-import { closeDb, initDb } from '../src/main/persistence/db.js';
-import { createChat } from '../src/main/persistence/chats.js';
+import { RunManager } from '../../core/src/run/manager.js';
+import { closeDb, initDb } from '../../core/src/persistence/db.js';
+import { createChat } from '../../core/src/persistence/chats.js';
 
 import { modeGateway, fixtureIntent } from './helpers/mode-gateway.js';
-import type { ModelRequest, RunEvent } from '../src/shared/contracts.js';
+import type { ModelRequest, RunEvent } from '../../core/src/shared/contracts.js';
 
 describe('Chat and Work visual source paths', () => {
 

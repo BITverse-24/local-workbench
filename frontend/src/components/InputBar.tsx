@@ -1,6 +1,6 @@
 import ExecutionSupport from "./ExecutionSupport";
 import { useRef, useEffect, useState, useMemo } from 'react';
-import { formatWorkspaceMention, workspaceMentionQuery } from '../../../backend/src/shared/workspace-mentions';
+import { formatWorkspaceMention, workspaceMentionQuery } from '../../../core/src/shared/workspace-mentions';
 
 type Props = {
   input: string;

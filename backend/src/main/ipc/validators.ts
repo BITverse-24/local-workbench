@@ -3,7 +3,7 @@
 // send absolute paths — chat IPC carries no paths at all by design.
 
 import { z } from "zod";
-import { MAX_CONTENT_CHARS } from "../persistence/messages.js";
+import { MAX_CONTENT_CHARS } from "../../../../core/src/persistence/messages.js";
 
 export const chatIdSchema = z.string().uuid();
 

@@ -3,7 +3,7 @@ import Database from 'better-sqlite3';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { closeDb, initDb } from '../src/main/persistence/db.js';
+import { closeDb, initDb } from '../../core/src/persistence/db.js';
 
 describe('Atomic schema upgrades', () => {
   let root: string;
@@ -12,7 +12,7 @@ describe('Atomic schema upgrades', () => {
     root=mkdtempSync(path.join(tmpdir(),'migration-interruption-'));
     const filename=path.join(root,'profile.db');
     const old=new Database(filename);
-    old.exec(readFileSync(path.resolve('backend/src/main/persistence/schema.sql'),'utf8').replace(",'uncontained_python'",''));
+    old.exec(readFileSync(path.resolve('core/src/persistence/schema.sql'),'utf8').replace(",'uncontained_python'",''));
     old.prepare("INSERT INTO kv_meta(key,value) VALUES ('schema_version','2') ON CONFLICT(key) DO UPDATE SET value='2'").run();
     old.prepare("INSERT INTO chats(id,title,created_at,updated_at) VALUES ('chat','History','now','now')").run();
     old.prepare("INSERT INTO runs(id,chat_id,state,user_text_summary,created_at) VALUES ('run','chat','partial','Saved task','now')").run();

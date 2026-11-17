@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { RunEvent } from "../../backend/src/shared/contracts.js";
+import type { RunEvent } from "../../core/src/shared/contracts.js";
 import type { Scenario } from "../scenarios/schema.js";
-import type { ModelRegistryEntry } from "../../backend/src/shared/contracts.js";
+import type { ModelRegistryEntry } from "../../core/src/shared/contracts.js";
 
 export const protocolVersion = 1;
 export const commandSchema = z.object({ version: z.literal(1), id: z.number().int().nonnegative(), c: z.enum(["send", "invoke", "wait", "inspect", "shutdown"]), a: z.record(z.unknown()).default({}) }).strict();

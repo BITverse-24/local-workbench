@@ -20,13 +20,13 @@ vi.mock("node:fs", async () => {
     },
   };
 });
-import { closeDb, getDb, initDb } from "../src/main/persistence/db.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { createRun } from "../src/main/run/store.js";
-import { RunResultStore } from "../src/main/run/result-store.js";
-import { ToolDispatcher } from "../src/main/agent/tool-dispatcher.js";
-import { readFileTool } from "../src/main/tools/workspace-tools.js";
-import { retrieveResultTool } from "../src/main/tools/result-retrieval.js";
+import { closeDb, getDb, initDb } from "../../core/src/persistence/db.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { createRun } from "../../core/src/run/store.js";
+import { RunResultStore } from "../../core/src/run/result-store.js";
+import { ToolDispatcher } from "../../core/src/agent/tool-dispatcher.js";
+import { readFileTool } from "../../core/src/tools/workspace-tools.js";
+import { retrieveResultTool } from "../../core/src/tools/result-retrieval.js";
 const descriptor = Object.getOwnPropertyDescriptor(process, "platform")!;
 let root: string, runId: string, store: RunResultStore;
 const input = { type: "text" as const, status: "complete" as const, origin: "source_extracted" as const,

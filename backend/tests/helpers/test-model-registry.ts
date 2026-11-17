@@ -1,5 +1,5 @@
-import { ModelGateway } from '../../src/main/gateway/model-gateway.js';
-import type { ModelRegistryEntry } from '../../src/shared/contracts.js';
+import { ModelGateway } from '../../../core/src/gateway/model-gateway.js';
+import type { ModelRegistryEntry } from '../../../core/src/shared/contracts.js';
 
 /** Integration fixtures must not read the developer's mutable model settings. */
 export function testModelRegistry(): ModelRegistryEntry[] {

@@ -4,7 +4,7 @@ import {
   cleanFinalSummary,
   cleanPlanPreview,
   extractShellCommands,
-} from "../src/main/agent/code-extractor.js";
+} from "../../core/src/agent/code-extractor.js";
 
 describe("extractCodeBlocksWithFilenames", () => {
   it("extracts files when filename is in comment on line 1", () => {

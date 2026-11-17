@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { StreamingTagFilter } from "../src/main/agent/streaming-filter.js";
+import { StreamingTagFilter } from "../../core/src/agent/streaming-filter.js";
 
 describe("StreamingTagFilter", () => {
   it("strips complete [TOOL_RESULT] and [END_TOOL_RESULT] tags from a single chunk", () => {

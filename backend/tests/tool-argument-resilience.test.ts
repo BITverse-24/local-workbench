@@ -1,10 +1,10 @@
 import { simulateCommandSandbox } from "./helpers/command-sandbox.js";
-vi.mock("../src/main/tools/child-process.js", async importOriginal => {
-  const actual = await importOriginal<typeof import("../src/main/tools/child-process.js")>();
+vi.mock("../../core/src/tools/child-process.js", async importOriginal => {
+  const actual = await importOriginal<typeof import("../../core/src/tools/child-process.js")>();
   return { ...actual, executeProcess: simulateCommandSandbox(actual.executeProcess) };
 });
 import { describe, expect, it, beforeEach, afterEach , vi } from "vitest";
-import { parseToolCallArguments } from "../src/main/gateway/model-gateway.js";
+import { parseToolCallArguments } from "../../core/src/gateway/model-gateway.js";
 import {
   extractPathArg,
   extractContentArg,
@@ -15,15 +15,15 @@ import {
   runCommandTool,
   normalizeRunCommandArgs,
   searchTool,
-} from "../src/main/tools/workspace-tools.js";
+} from "../../core/src/tools/workspace-tools.js";
 import { existsSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { createDocxBuffer } from "../src/main/tools/artifacts.js";
+import { createDocxBuffer } from "../../core/src/tools/artifacts.js";
 import ExcelJS from "exceljs";
-import { absoluteDataPath } from "../src/main/run/filesystem.js";
-import { generateDeliverableTool } from "../src/main/tools/specialist-tools.js";
+import { absoluteDataPath } from "../../core/src/run/filesystem.js";
+import { generateDeliverableTool } from "../../core/src/tools/specialist-tools.js";
 
 describe("Tool Argument Parsing Resilience", () => {
   describe("parseToolCallArguments", () => {

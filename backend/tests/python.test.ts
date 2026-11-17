@@ -1,9 +1,9 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRunDirectories, registerAttachment, writeRunFile } from "../src/main/run/filesystem.js";
+import { createRunDirectories, registerAttachment, writeRunFile } from "../../core/src/run/filesystem.js";
 
-vi.mock("../src/main/tools/python.js", () => {
+vi.mock("../../core/src/tools/python.js", () => {
   return {
     executePython: vi.fn().mockImplementation(async (runId, source, inputFiles, aliases, timeoutMs) => {
       // Mock side effects
@@ -25,7 +25,7 @@ vi.mock("../src/main/tools/python.js", () => {
   };
 });
 
-import { executePython } from "../src/main/tools/python.js";
+import { executePython } from "../../core/src/tools/python.js";
 
 let tempDir = "";
 

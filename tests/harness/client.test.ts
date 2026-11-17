@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import type { ChildProcess } from "node:child_process";
-import type { RunEvent } from "../../backend/src/shared/contracts.js";
+import type { RunEvent } from "../../core/src/shared/contracts.js";
 import { WorkerClient } from "./client.js";
 
 const streams: PassThrough[] = [];

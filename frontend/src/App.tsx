@@ -6,7 +6,7 @@ import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import "./App.css";
 import TitleBar from "./components/TitleBar";
 import ResponsivePanel from "./components/ResponsivePanel";
-import { formatWorkspaceMention, parseWorkspaceMentions } from "../../backend/src/shared/workspace-mentions";
+import { formatWorkspaceMention, parseWorkspaceMentions } from "../../core/src/shared/workspace-mentions";
 import LeftSidebar, { type SidebarChat } from "./components/LeftSidebar";
 import ChatPanel from "./components/ChatPanel";
 import ChatArea, { type ChatMessage } from "./components/ChatArea";

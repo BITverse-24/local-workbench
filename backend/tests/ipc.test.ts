@@ -19,7 +19,7 @@ import {
 } from "../src/main/ipc/channels.js";
 import { registerChatHandlers, type MinimalIpcMain } from "../src/main/ipc/handlers.js";
 import { initBackend } from "../src/main/index.js";
-import { closeDb, initDb } from "../src/main/persistence/db.js";
+import { closeDb, initDb } from "../../core/src/persistence/db.js";
 
 const UUID4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -77,7 +77,7 @@ describe("chat IPC over mock Electron ipcMain", () => {
   it("exposes host execution diagnostics through the preload IPC channel", async () => {
     const fake = new FakeIpcMain();
     initBackend(fake);
-    const status = await fake.invoke(IPC_RUN.GET_EXECUTION_CAPABILITIES, undefined) as import("../src/shared/contracts.js").ExecutionCapabilities;
+    const status = await fake.invoke(IPC_RUN.GET_EXECUTION_CAPABILITIES, undefined) as import("../../core/src/shared/contracts.js").ExecutionCapabilities;
     expect(status.platform).toBe(process.platform);
     expect(["os_isolated", "approval_required", "unavailable"]).toContain(status.workspaceCommands.status);
     expect(["os_isolated", "approval_required", "unavailable"]).toContain(status.python.status);

@@ -280,7 +280,7 @@ async function renderStaticHtmlToPdf(html: string, options?: { landscape?: boole
       const runId = raw?.runId;
       if (!runId || !/^[0-9a-f-]{36}$/i.test(runId)) throw new Error("runId required");
       const limit = Math.min(Math.max(raw.limit ?? 100, 1), 500);
-      const { runRoot } = await import("../backend/src/main/run/filesystem.js");
+      const { runRoot } = await import("../core/src/run/filesystem.js");
       const logsDir = path.join(runRoot(runId), "logs");
       if (!existsSync(logsDir)) return { runId, entries: [], files: [] as string[] };
       let files: string[] = [];
@@ -322,7 +322,7 @@ async function renderStaticHtmlToPdf(html: string, options?: { landscape?: boole
       if (!/^[0-9a-f-]{36}$/i.test(raw.runId)) throw new Error("invalid runId");
       if (raw.filename.includes("/") || raw.filename.includes("\\") || raw.filename.includes("..")) throw new Error("invalid filename");
       if (!raw.filename.startsWith("model-") || !raw.filename.endsWith(".json")) throw new Error("invalid log filename");
-      const { runRoot } = await import("../backend/src/main/run/filesystem.js");
+      const { runRoot } = await import("../core/src/run/filesystem.js");
       const target = path.resolve(path.join(runRoot(raw.runId), "logs", raw.filename));
       const root = path.resolve(runRoot(raw.runId));
       if (!target.startsWith(root + path.sep)) throw new Error("path escapes run");
@@ -339,7 +339,7 @@ async function renderStaticHtmlToPdf(html: string, options?: { landscape?: boole
       if (!raw?.runId || !raw?.artifactId) throw new Error("runId and artifactId required");
       if (!manager) throw new Error("backend not initialized");
       const ref = manager.artifact(raw.runId, raw.artifactId) as { relativePath: string; filename: string };
-      const { absoluteDataPath } = await import("../backend/src/main/run/filesystem.js");
+      const { absoluteDataPath } = await import("../core/src/run/filesystem.js");
       const abs = absoluteDataPath(ref.relativePath);
       const result = await shell.openPath(abs);
       if (result) throw new Error(result);
@@ -350,7 +350,7 @@ async function renderStaticHtmlToPdf(html: string, options?: { landscape?: boole
       if (!raw?.runId || !raw?.artifactId) throw new Error("runId and artifactId required");
       if (!manager) throw new Error("backend not initialized");
       const ref = manager.artifact(raw.runId, raw.artifactId) as { relativePath: string; filename: string };
-      const { absoluteDataPath } = await import("../backend/src/main/run/filesystem.js");
+      const { absoluteDataPath } = await import("../core/src/run/filesystem.js");
       const source = absoluteDataPath(ref.relativePath);
       const saveOptions = {
         title: "Save workbench artifact",
@@ -367,7 +367,7 @@ async function renderStaticHtmlToPdf(html: string, options?: { landscape?: boole
       if (!raw?.runId || !raw?.artifactId) throw new Error("runId and artifactId required");
       if (!manager) throw new Error("backend not initialized");
       const ref = manager.artifact(raw.runId, raw.artifactId) as { relativePath: string; filename: string };
-      const { absoluteDataPath } = await import("../backend/src/main/run/filesystem.js");
+      const { absoluteDataPath } = await import("../core/src/run/filesystem.js");
       const abs = absoluteDataPath(ref.relativePath);
       if (!existsSync(abs)) throw new Error("Artifact file not found");
 

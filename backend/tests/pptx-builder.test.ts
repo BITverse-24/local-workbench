@@ -10,11 +10,11 @@ import {
   buildPptxBuffer,
   renderSlideSpecToHtml,
   splitLeadIn,
-} from "../src/main/tools/pptx-builder.js";
-import { generatePptx, verifyArtifactFile } from "../src/main/tools/artifacts.js";
-import { parseFileIndependently } from "../src/main/tools/file-worker.js";
-import { enforceStaticHtmlCsp } from "../src/main/run/html-renderer.js";
-import { setDataDir, dataRoot, absoluteDataPath } from "../src/main/run/filesystem.js";
+} from "../../core/src/tools/pptx-builder.js";
+import { generatePptx, verifyArtifactFile } from "../../core/src/tools/artifacts.js";
+import { parseFileIndependently } from "../../core/src/tools/file-worker.js";
+import { enforceStaticHtmlCsp } from "../../core/src/run/html-renderer.js";
+import { setDataDir, dataRoot, absoluteDataPath } from "../../core/src/run/filesystem.js";
 
 describe("pptx-builder", () => {
   it("parses fenced JSON slide spec and normalizes layout aliases", () => {

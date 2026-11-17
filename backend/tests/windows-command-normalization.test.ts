@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-vi.mock("../src/main/tools/python-runtime.js", async () => ({
-  ...await vi.importActual<typeof import("../src/main/tools/python-runtime.js")>("../src/main/tools/python-runtime.js"),
+vi.mock("../../core/src/tools/python-runtime.js", async () => ({
+  ...await vi.importActual<typeof import("../../core/src/tools/python-runtime.js")>("../../core/src/tools/python-runtime.js"),
   getPythonExecutable: () => "C:\\Python With Spaces\\python.exe",
 }));
-import { normalizeRunCommandArgs } from "../src/main/tools/workspace-tools.js";
+import { normalizeRunCommandArgs } from "../../core/src/tools/workspace-tools.js";
 const descriptor = Object.getOwnPropertyDescriptor(process, "platform")!;
 afterEach(() => Object.defineProperty(process, "platform", descriptor));
 describe("Windows workspace Python commands", () => {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { readFileSync } from "node:fs";
 import { sha256 } from "./helpers/files.js";
-import type { ModelRegistryEntry } from "../backend/src/shared/contracts.js";
+import type { ModelRegistryEntry } from "../core/src/shared/contracts.js";
 
 const endpoint = z.string().url().refine((v) => ["http:", "https:"].includes(new URL(v).protocol), "HTTP endpoint required");
 export const registryEntrySchema = z.object({

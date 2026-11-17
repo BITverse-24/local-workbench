@@ -15,9 +15,9 @@ async function main(): Promise<void> {
   const config = JSON.parse(readFileSync(process.argv[2], "utf8")) as WorkerBootConfig;
   const { boot } = await import("./boot.js");
   const { sendUserMessage } = await import("./behavioral-adapter.js");
-  const { getDb, closeDb } = await import("../../backend/src/main/persistence/db.js");
+  const { getDb, closeDb } = await import("../../core/src/persistence/db.js");
   const { RAGDatabase } = await import("../../ai/rag/db.js");
-  const { getExecutionLedger } = await import("../../backend/src/main/run/execution-ledger.js");
+  const { getExecutionLedger } = await import("../../core/src/run/execution-ledger.js");
   const events = new EventStore(output);
   const backend = await boot(config, events);
   output({ version: 1, kind: "ready", registry: [...backend.gateway.registry.values()], channels: backend.ipc.channels() });

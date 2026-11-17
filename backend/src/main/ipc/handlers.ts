@@ -1,5 +1,5 @@
-import { selectSourcePages } from "../run/source-page-selection.js";
-import { createMessageAttempt } from "../run/message-attempt.js";
+import { selectSourcePages } from "../../../../core/src/run/source-page-selection.js";
+import { createMessageAttempt } from "../../../../core/src/run/message-attempt.js";
 // Chat-persistence IPC handlers (backend/src/main/ipc/handlers.ts).
 // Pure handler functions (no `electron` import) plus structural IPC registration keep
 // the backend testable with a fake ipcMain. Run events are emitted through the callback
@@ -8,13 +8,13 @@ import { createMessageAttempt } from "../run/message-attempt.js";
 // Errors (incl. Zod validation failures) propagate as invoke rejections; the renderer
 // must try/catch. All returns are structured-clone / JSON-safe.
 
-import { archiveChat, createChat, listChats, renameChat, initializeChatTitle, getChat, chatMetadata } from "../persistence/chats.js";
-import type { ChatTitleEvent } from "../../shared/contracts.js";
-import { getDb } from "../persistence/db.js";
-import { suggestWorkspacePaths } from "../harness/workspace-references.js";
+import { archiveChat, createChat, listChats, renameChat, initializeChatTitle, getChat, chatMetadata } from "../../../../core/src/persistence/chats.js";
+import type { ChatTitleEvent } from "../../../../core/src/shared/contracts.js";
+import { getDb } from "../../../../core/src/persistence/db.js";
+import { suggestWorkspacePaths } from "../../../../core/src/harness/workspace-references.js";
 import { workspaceSuggestSchema } from "./validators.js";
-import { addMessage, editMessage, listMessages, type Message } from "../persistence/messages.js";
-import { getSetting, setSetting } from "../persistence/settings-store.js";
+import { addMessage, editMessage, listMessages, type Message } from "../../../../core/src/persistence/messages.js";
+import { getSetting, setSetting } from "../../../../core/src/persistence/settings-store.js";
 import { IPC_CHAT, IPC_RUN, IPC_WORKSPACE } from "./channels.js";
 import {
   archiveChatSchema,
@@ -44,9 +44,9 @@ import {
   harnessWriteFileSchema,
   harnessRunCommandSchema,
 } from "./validators.js";
-import { getExecutionCapabilities } from "../tools/execution-capabilities.js";
-import { RunManager } from "../run/manager.js";
-import { HarnessManager } from "../harness/harness-manager.js";
+import { getExecutionCapabilities } from "../../../../core/src/tools/execution-capabilities.js";
+import { RunManager } from "../../../../core/src/run/manager.js";
+import { HarnessManager } from "../../../../core/src/harness/harness-manager.js";
 
 /** Structural subset of Electron's ipcMain needed here (keeps backend testable w/o electron). */
 export interface IpcRegistrar {

@@ -10,9 +10,9 @@ import {
   extractDocxText,
   extractPdfText,
   readDocumentContent,
-} from "../src/main/tools/document-reader.js";
-import { readFileTool } from "../src/main/tools/workspace-tools.js";
-import { extractDocumentTool } from "../src/main/tools/specialist-tools.js";
+} from "../../core/src/tools/document-reader.js";
+import { readFileTool } from "../../core/src/tools/workspace-tools.js";
+import { extractDocumentTool } from "../../core/src/tools/specialist-tools.js";
 
 describe("Document Reader Utility", () => {
   const fixturePdf = path.resolve(process.cwd(), "demo", "flow_a", "inspection-report-E201-annotated.pdf");
@@ -168,7 +168,7 @@ describe("Document Reader Utility", () => {
       };
 
       // Mock resolveRunPath by putting the file in input dir
-      const { runRoot } = await import("../src/main/run/filesystem.js");
+      const { runRoot } = await import("../../core/src/run/filesystem.js");
       const originalRunRoot = path.join(runRoot(testRunId), "input");
       mkdirSync(originalRunRoot, { recursive: true });
       copyFileSync(fixturePdf, path.join(originalRunRoot, "sample.pdf"));

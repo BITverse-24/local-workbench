@@ -1,4 +1,4 @@
-import type { RunVerificationReport, VerificationCheck, VerificationStatus } from "../../../backend/src/shared/contracts.js";
+import type { RunVerificationReport, VerificationCheck, VerificationStatus } from "../../../core/src/shared/contracts.js";
 
 export type CheckCategory =
   | "defect"

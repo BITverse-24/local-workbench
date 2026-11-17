@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { pickDriverModel } from "../src/main/router/driver-router.js";
-import { composeTools } from "../src/main/router/tool-compositor.js";
-import type { AttachmentReference } from "../src/shared/contracts.js";
+import { pickDriverModel } from "../../core/src/router/driver-router.js";
+import { composeTools } from "../../core/src/router/tool-compositor.js";
+import type { AttachmentReference } from "../../core/src/shared/contracts.js";
 
 describe("Driver Router & Tool Surface Compositor", () => {
   it("classifies code repair semantics without selecting a specialized model", () => {

@@ -1,11 +1,11 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
-import { createDocxBuffer, generateDocx } from "../src/main/tools/artifacts.js";
-import { absoluteDataPath, runRoot } from "../src/main/run/filesystem.js";
-import { initDb, closeDb } from "../src/main/persistence/db.js";
-import { createRun } from "../src/main/run/store.js";
-import { createChat } from "../src/main/persistence/chats.js";
+import { createDocxBuffer, generateDocx } from "../../core/src/tools/artifacts.js";
+import { absoluteDataPath, runRoot } from "../../core/src/run/filesystem.js";
+import { initDb, closeDb } from "../../core/src/persistence/db.js";
+import { createRun } from "../../core/src/run/store.js";
+import { createChat } from "../../core/src/persistence/chats.js";
 
 describe("Formatted Binary DOCX Generator", () => {
   beforeEach(() => {
@@ -109,7 +109,7 @@ Conditional clearance pending retubing. [SOP-114 §3.2]`;
   });
 
   it("parses inline formatting (bold, italic, code) into TextRun objects", async () => {
-    const { parseInlineFormatting } = await import("../src/main/tools/artifacts.js");
+    const { parseInlineFormatting } = await import("../../core/src/tools/artifacts.js");
     const runs = parseInlineFormatting("This has **bold text**, *italic notes*, and `const x = 1` code.", 20);
     expect(runs.length).toBeGreaterThan(1);
     const json = JSON.stringify(runs);
@@ -120,7 +120,7 @@ Conditional clearance pending retubing. [SOP-114 §3.2]`;
   });
 
   it("parses markdown tables into native Tables with DXA column widths summing to 9360", async () => {
-    const { parseMarkdownTable } = await import("../src/main/tools/artifacts.js");
+    const { parseMarkdownTable } = await import("../../core/src/tools/artifacts.js");
     const tableLines = [
       "| Component | Limit | Observed | Status |",
       "| :--- | :--- | :--- | :--- |",
@@ -189,7 +189,7 @@ All primary inspection findings from attached files have been reviewed against g
   });
 
   it("generate_deliverable rejects placeholder content like [TOOL_RESULT]", async () => {
-    const { generateDeliverableTool } = await import("../src/main/tools/specialist-tools.js");
+    const { generateDeliverableTool } = await import("../../core/src/tools/specialist-tools.js");
     const mockContext: any = {
       runId: "test-deliverable-placeholder",
     };

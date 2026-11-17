@@ -2,10 +2,10 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildRegistryFromRows, configureModels } from "../src/main/gateway/registry.js";
-import { ChatResponder } from "../src/main/run/chat-responder.js";
-import { countTokens } from "../src/main/agent/context-manager.js";
-import type { ModelRegistryEntry } from "../src/shared/contracts.js";
+import { buildRegistryFromRows, configureModels } from "../../core/src/gateway/registry.js";
+import { ChatResponder } from "../../core/src/run/chat-responder.js";
+import { countTokens } from "../../core/src/agent/context-manager.js";
+import type { ModelRegistryEntry } from "../../core/src/shared/contracts.js";
 
 let root: string;
 const profile: ModelRegistryEntry = { id: "primary-model", runtime: "ollama", model: "local-model", baseUrl: "http://127.0.0.1:11434/v1", capabilities: ["text"], requestTimeoutMs: 300000, healthPath: "/models", enabled: true, contextLength: 32768, maxOutputTokens: 4096, toolCallingFormat: "native", temperature: 0.1 };

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { createReadFacade, READ_ALLOWLIST } from "../src/main/agent/exec/facade.js";
-import { ToolDispatcher, type ExecutedToolOutput } from "../src/main/agent/tool-dispatcher.js";
-import type { ToolExecutionContext, AgentTool } from "../src/main/tools/types.js";
+import { createReadFacade, READ_ALLOWLIST } from "../../core/src/agent/exec/facade.js";
+import { ToolDispatcher, type ExecutedToolOutput } from "../../core/src/agent/tool-dispatcher.js";
+import type { ToolExecutionContext, AgentTool } from "../../core/src/tools/types.js";
 
 function createMockDispatcher(toolNames: string[]): ToolDispatcher {
   const tools: AgentTool[] = toolNames.map((name) => ({

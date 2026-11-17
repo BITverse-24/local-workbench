@@ -8,7 +8,7 @@ import {
   diffDiagnostics,
   formatDiagnostics,
   validateProposalSyntax,
-} from "../src/main/agent/codeintel/diagnostics.js";
+} from "../../core/src/agent/codeintel/diagnostics.js";
 
 describe("codeintel diagnostics (T8 Phase A)", () => {
   it("reports JS and TS syntax errors with line numbers and accepts valid code", () => {

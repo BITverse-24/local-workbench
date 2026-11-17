@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { withTaskProgress } from "../src/main/run/task-progress.js";
-import { reviewAttachedPython, reviewProposedPython, reviewSourceResponse } from "../src/main/agent/source-review.js";
-import type { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import type { TaskProgressEvent } from "../src/shared/contracts.js";
-import { createRunDirectories } from "../src/main/run/filesystem.js";
+import { withTaskProgress } from "../../core/src/run/task-progress.js";
+import { reviewAttachedPython, reviewProposedPython, reviewSourceResponse } from "../../core/src/agent/source-review.js";
+import type { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import type { TaskProgressEvent } from "../../core/src/shared/contracts.js";
+import { createRunDirectories } from "../../core/src/run/filesystem.js";
 
 let root: string;
 let oldRoot: string | undefined;

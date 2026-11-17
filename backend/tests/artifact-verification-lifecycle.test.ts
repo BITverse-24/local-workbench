@@ -9,15 +9,15 @@ import {
   generateXlsx,
   generateXlsxFromContent,
   isAuthorizedArtifactPath,
-} from "../src/main/tools/artifacts.js";
-import { generateDeliverableTool } from "../src/main/tools/specialist-tools.js";
+} from "../../core/src/tools/artifacts.js";
+import { generateDeliverableTool } from "../../core/src/tools/specialist-tools.js";
 import {
   createRunDirectories,
   resolveRunPath,
   runRoot,
-} from "../src/main/run/filesystem.js";
-import type { ToolExecutionContext } from "../src/main/tools/types.js";
-import type { PythonExecutionResult } from "../src/shared/contracts.js";
+} from "../../core/src/run/filesystem.js";
+import type { ToolExecutionContext } from "../../core/src/tools/types.js";
+import type { PythonExecutionResult } from "../../core/src/shared/contracts.js";
 
 describe("P0-04: Artifact Generation and Verification Lifecycle", () => {
   let runId: string;

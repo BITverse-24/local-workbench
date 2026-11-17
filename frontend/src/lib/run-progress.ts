@@ -1,4 +1,4 @@
-import { assessedCheckLabel, TASK_STAGE_LABELS, taskProgressKey } from "../../../backend/src/shared/task-progress.js";
+import { assessedCheckLabel, TASK_STAGE_LABELS, taskProgressKey } from "../../../core/src/shared/task-progress.js";
 
 const TERMINAL_STATES = ["completed", "partial", "failed", "cancelled", "limit_exceeded"];
 

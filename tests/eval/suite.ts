@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { ModelRegistryEntry } from "../../backend/src/shared/contracts.js";
+import type { ModelRegistryEntry } from "../../core/src/shared/contracts.js";
 import { cleanupSandboxes, registryHash, runTaskInWorker, type DriverContext } from "./core/drivers/worker.js";
 import { evaluateOracles } from "./core/oracles.js";
 import { hasTool } from "./core/sandbox.js";

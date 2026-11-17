@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { IntermediateResultInput } from "../src/shared/contracts.js";
-import { initDb, closeDb, getDb } from "../src/main/persistence/db.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { createRun } from "../src/main/run/store.js";
-import { RunResultStore, RESULT_SLICE_MAX_CHARS } from "../src/main/run/result-store.js";
+import type { IntermediateResultInput } from "../../core/src/shared/contracts.js";
+import { initDb, closeDb, getDb } from "../../core/src/persistence/db.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { createRun } from "../../core/src/run/store.js";
+import { RunResultStore, RESULT_SLICE_MAX_CHARS } from "../../core/src/run/result-store.js";
 
 describe("P1 durable result store", () => {
   let root: string, dbPath: string, runId: string, store: RunResultStore;

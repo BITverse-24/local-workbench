@@ -1,13 +1,13 @@
 import path from "node:path";
 import { z } from "zod";
-import type { ModelConfigRow, ModelEndpointTestResult, OnboardingStatus } from "../../shared/contracts.js";
-import { getSetting, setSetting } from "../persistence/settings-store.js";
+import type { ModelConfigRow, ModelEndpointTestResult, OnboardingStatus } from "../../../../core/src/shared/contracts.js";
+import { getSetting, setSetting } from "../../../../core/src/persistence/settings-store.js";
 import { IPC_ONBOARDING } from "./channels.js";
 import type { IpcRegistrar } from "./handlers.js";
-import { RunManager } from "../run/manager.js";
-import { RAGService } from "../rag/rag-service.js";
-import { buildRegistryFromRows, sanitizeHost, writeRegistryToFile } from "../gateway/registry.js";
-import { isAllowedLocalModelHost } from "../../shared/local-network.js";
+import { RunManager } from "../../../../core/src/run/manager.js";
+import { RAGService } from "../../../../core/src/rag/rag-service.js";
+import { buildRegistryFromRows, sanitizeHost, writeRegistryToFile } from "../../../../core/src/gateway/registry.js";
+import { isAllowedLocalModelHost } from "../../../../core/src/shared/local-network.js";
 
 
 const modelConfigRowSchema = z.object({

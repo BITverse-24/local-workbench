@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { ModelRegistryEntry } from "../src/shared/contracts.js";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { resolveSemanticIntent, validateAndNormalizeIntent } from "../src/main/router/contextual-router.js";
+import type { ModelRegistryEntry } from "../../core/src/shared/contracts.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { resolveSemanticIntent, validateAndNormalizeIntent } from "../../core/src/router/contextual-router.js";
 
 const registry: ModelRegistryEntry[] = [{ id: "primary-model", taskTypes: ["draft"], runtime: "ollama", baseUrl: "http://127.0.0.1:1234/v1", model: "fixture-reasoning-model", capabilities: ["text", "structured-output"], requestTimeoutMs: 180000, healthPath: "/models", enabled: true }];
 const artifactIntent = { intentType: "code_modification", taskType: "code", driverModel: "primary-model", primaryGoal: "Repair attached reader", isActionable: true, chatResponseOnly: false, workspaceMutationRequested: false, targetFiles: [], protectedPaths: [], restrictMutationsToTargets: false, expectedDeliverables: [{ filename: "fixed-reader.py", type: "file" }] };

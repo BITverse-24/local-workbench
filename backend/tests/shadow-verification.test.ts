@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { tmpdir } from "node:os";
-import { runCommand } from "../src/main/harness/tools/run-command.js";
-import { fileDigest } from "../src/main/harness/tools/edit-file.js";
-import { captureAgentVerificationManifest, type AgentTestOverlay } from "../src/main/agent/test-verification.js";
+import { runCommand } from "../../core/src/harness/tools/run-command.js";
+import { fileDigest } from "../../core/src/harness/tools/edit-file.js";
+import { captureAgentVerificationManifest, type AgentTestOverlay } from "../../core/src/agent/test-verification.js";
 
 describe("shadow-verification", () => {
   let root: string;

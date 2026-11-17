@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { BasicMarkdown } from "./ChatArea";
-import { CONFIRMATION_DESCRIPTIONS, CONFIRMATION_TITLES } from '../../../backend/src/shared/confirmation-presentation.js';
+import { CONFIRMATION_DESCRIPTIONS, CONFIRMATION_TITLES } from '../../../core/src/shared/confirmation-presentation.js';
 
 type Props = {
   open: boolean;

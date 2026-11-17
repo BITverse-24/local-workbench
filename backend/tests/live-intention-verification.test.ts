@@ -4,15 +4,15 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
-import type { ModelConfigRow, ModelRegistryEntry, RunEvent } from "../src/shared/contracts.js";
-import { resolveSemanticIntent } from "../src/main/router/contextual-router.js";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { buildRegistryFromRows, loadRegistry } from "../src/main/gateway/registry.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { closeDb, initDb } from "../src/main/persistence/db.js";
-import { RunManager } from "../src/main/run/manager.js";
-import { HarnessManager } from "../src/main/harness/harness-manager.js";
-import { resolveRunPath } from "../src/main/run/filesystem.js";
+import type { ModelConfigRow, ModelRegistryEntry, RunEvent } from "../../core/src/shared/contracts.js";
+import { resolveSemanticIntent } from "../../core/src/router/contextual-router.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { buildRegistryFromRows, loadRegistry } from "../../core/src/gateway/registry.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { closeDb, initDb } from "../../core/src/persistence/db.js";
+import { RunManager } from "../../core/src/run/manager.js";
+import { HarnessManager } from "../../core/src/harness/harness-manager.js";
+import { resolveRunPath } from "../../core/src/run/filesystem.js";
 
 // Explicit live runs fail when unavailable. Ordinary unit runs report these as
 // skipped, rather than claiming that an unreachable endpoint passed a live test.

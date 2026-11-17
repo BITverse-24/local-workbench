@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { workspaceTools, listDirTool, readFileTool, searchTool, writeFileTool } from "../src/main/tools/workspace-tools.js";
-import { specialistTools, generateDeliverableTool, extractDocumentTool, retrieveKnowledgeTool } from "../src/main/tools/specialist-tools.js";
-import type { ToolExecutionContext } from "../src/main/tools/types.js";
+import { workspaceTools, listDirTool, readFileTool, searchTool, writeFileTool } from "../../core/src/tools/workspace-tools.js";
+import { specialistTools, generateDeliverableTool, extractDocumentTool, retrieveKnowledgeTool } from "../../core/src/tools/specialist-tools.js";
+import type { ToolExecutionContext } from "../../core/src/tools/types.js";
 import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import path from "node:path";
 

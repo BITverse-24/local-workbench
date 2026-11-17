@@ -25,7 +25,7 @@
     "package": "npm run build && electron-builder --config electron/electron-builder.json5",
     "prepackage:dir": "node scripts/reset-dev-defaults.cjs",
     "package:dir": "npm run build && electron-builder --config electron/electron-builder.json5 --dir",
-    "typecheck": "tsc --noEmit -p backend/tsconfig.json && tsc --noEmit -p electron/tsconfig.json && tsc --noEmit -p frontend/tsconfig.json",
+    "typecheck": "tsc --noEmit -p core/tsconfig.json && tsc --noEmit -p backend/tsconfig.json && tsc --noEmit -p electron/tsconfig.json && tsc --noEmit -p frontend/tsconfig.json",
     "test": "node scripts/test.cjs",
     "test:replay": "vitest run --config vitest.config.ts backend/tests/cassette.test.ts",
     "eval": "node scripts/eval/eval.cjs run",

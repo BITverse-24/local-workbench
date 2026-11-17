@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { runSandboxedScript } from "../src/main/agent/exec/sandbox.js";
-import { smartTruncate } from "../src/main/agent/exec/smart-truncate.js";
-import type { ReadFacade } from "../src/main/agent/exec/facade.js";
+import { runSandboxedScript } from "../../core/src/agent/exec/sandbox.js";
+import { smartTruncate } from "../../core/src/agent/exec/smart-truncate.js";
+import type { ReadFacade } from "../../core/src/agent/exec/facade.js";
 
 function createMockFacade(): ReadFacade {
   return {

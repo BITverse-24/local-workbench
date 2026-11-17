@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { agentFileScopeSchema, assertAgentFileScope, bindAgentFileScope, type AgentFileScope } from "../src/main/agent/file-scope.js";
+import { agentFileScopeSchema, assertAgentFileScope, bindAgentFileScope, type AgentFileScope } from "../../core/src/agent/file-scope.js";
 let root:string;
 beforeEach(()=>{root=mkdtempSync(path.join(tmpdir(),"agent-file-scope-"));mkdirSync(path.join(root,"src"));});
 afterEach(()=>rmSync(root,{recursive:true,force:true}));

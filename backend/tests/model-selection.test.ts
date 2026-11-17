@@ -4,14 +4,14 @@ import {
   getUsableConfiguredModels,
   countUsableModels,
   resolveModelSelection,
-} from "../src/main/gateway/model-selection.js";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { resolveModel } from "../src/main/gateway/registry.js";
-import { HarnessManager } from "../src/main/harness/harness-manager.js";
-import { RunManager } from "../src/main/run/manager.js";
-import { initDb, closeDb } from "../src/main/persistence/db.js";
-import { getRunContract } from "../src/main/run/contract.js";
-import type { ModelConfigRow, ModelRegistryEntry, RunEvent } from "../src/shared/contracts.js";
+} from "../../core/src/gateway/model-selection.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { resolveModel } from "../../core/src/gateway/registry.js";
+import { HarnessManager } from "../../core/src/harness/harness-manager.js";
+import { RunManager } from "../../core/src/run/manager.js";
+import { initDb, closeDb } from "../../core/src/persistence/db.js";
+import { getRunContract } from "../../core/src/run/contract.js";
+import type { ModelConfigRow, ModelRegistryEntry, RunEvent } from "../../core/src/shared/contracts.js";
 import { mkdtempSync, rmSync, mkdirSync } from "node:fs";
 import path from "node:path";
 

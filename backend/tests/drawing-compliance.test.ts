@@ -2,21 +2,21 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { mkdirSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { initDb, closeDb } from "../src/main/persistence/db.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { RunManager } from "../src/main/run/manager.js";
+import { initDb, closeDb } from "../../core/src/persistence/db.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { RunManager } from "../../core/src/run/manager.js";
 import { modeGateway, fixtureIntent } from './helpers/mode-gateway.js';
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { RAGService } from "../src/main/rag/rag-service.js";
-import { RAGGroundingProvider } from "../src/main/grounding/rag-grounding-provider.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { RAGService } from "../../core/src/rag/rag-service.js";
+import { RAGGroundingProvider } from "../../core/src/grounding/rag-grounding-provider.js";
 import {
   extractDrawingAttributes,
   ensureGoverningSpecIndexed,
   retrieveGoverningSpecChunks,
   evaluateDrawingComplianceWithModel,
   generateComplianceNoteArtifact,
-} from "../src/main/grounding/spec-compliance.js";
-import type { RunEvent } from "../src/shared/contracts.js";
+} from "../../core/src/grounding/spec-compliance.js";
+import type { RunEvent } from "../../core/src/shared/contracts.js";
 
 describe("Dynamic Spec Compliance via RAG & Reasoning", () => {
   let tempRoot: string;

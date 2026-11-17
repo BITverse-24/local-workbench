@@ -2,7 +2,7 @@
 import { expect, it } from "vitest";
 import { getRunProgress, updateRunEvents } from "../../frontend/src/lib/run-progress.js";
 import { summarizeVerificationReport } from "../../frontend/src/lib/verification-summary.js";
-import { buildPythonReviewPlan } from "../src/main/run/python-review-plan.js";
+import { buildPythonReviewPlan } from "../../core/src/run/python-review-plan.js";
 import { RunSessions } from '../../frontend/src/lib/run-sessions.js';
 
 const progress = (requestId: string, channel: ModelProgressEvent["channel"] = "text", status: ModelProgressEvent["status"] = "receiving"): ModelProgressEvent =>

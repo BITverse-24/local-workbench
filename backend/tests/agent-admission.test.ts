@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { admitLocalAgentRequest, assertAgentAdmissionReceipt, assertAgentProviderUsage, verifyLocalAgentCounter, type AgentCountingBinding } from "../src/main/gateway/agent-admission.js";
+import { admitLocalAgentRequest, assertAgentAdmissionReceipt, assertAgentProviderUsage, verifyLocalAgentCounter, type AgentCountingBinding } from "../../core/src/gateway/agent-admission.js";
 
 let root: string;
 const template = "{% for m in messages %}{{ m.role }} {{ m.content }} EOS {% endfor %}assistant";

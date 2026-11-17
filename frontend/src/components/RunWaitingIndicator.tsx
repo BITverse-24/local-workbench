@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from "react";
 import AgentExecutionTimeline from "./AgentExecutionTimeline";
 import { getRunProgress, type ProgressRow } from "../lib/run-progress";
-import { assessedCheckLabel, TASK_STAGE_LABELS, taskProgressKey } from "../../../backend/src/shared/task-progress.js";
+import { assessedCheckLabel, TASK_STAGE_LABELS, taskProgressKey } from "../../../core/src/shared/task-progress.js";
 
 type Props = {
   isRunning: boolean;

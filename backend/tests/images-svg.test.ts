@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { extractSvgText } from "../src/main/run/images.js";
+import { extractSvgText } from "../../core/src/run/images.js";
 
 describe("extractSvgText", () => {
   it("extracts SVG labels without inventing the embedded image rating", () => {

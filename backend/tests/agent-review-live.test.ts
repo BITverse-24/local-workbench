@@ -3,21 +3,21 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { reviewAgentTaskCoverage } from "../src/main/agent/requirement-review.js";
-import { agentWorkspaceActions } from "../src/main/agent/workspace-actions.js";
-import { parseTaskInterpretation } from "../src/main/agent/task-interpretation.js";
-import { closeDb, getDb, initDb } from "../src/main/persistence/db.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { addMessage } from "../src/main/persistence/messages.js";
-import { createRun } from "../src/main/run/store.js";
-import { bindAgentTaskRun, getAgentTask } from "../src/main/run/agent-task-store.js";
-import { bindAgentExecutionLedger, getExecutionLedger, initializeExecutionLedger } from "../src/main/run/execution-ledger.js";
-import { persistRunContract } from "../src/main/run/contract.js";
-import { RunResultStore } from "../src/main/run/result-store.js";
-import { dataRoot, setDataDir } from "../src/main/run/filesystem.js";
-import { withRuntimeScope, type RuntimeScope } from "../src/main/run/runtime-scope.js";
-import type { ToolExecutionContext } from "../src/main/tools/types.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { reviewAgentTaskCoverage } from "../../core/src/agent/requirement-review.js";
+import { agentWorkspaceActions } from "../../core/src/agent/workspace-actions.js";
+import { parseTaskInterpretation } from "../../core/src/agent/task-interpretation.js";
+import { closeDb, getDb, initDb } from "../../core/src/persistence/db.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { addMessage } from "../../core/src/persistence/messages.js";
+import { createRun } from "../../core/src/run/store.js";
+import { bindAgentTaskRun, getAgentTask } from "../../core/src/run/agent-task-store.js";
+import { bindAgentExecutionLedger, getExecutionLedger, initializeExecutionLedger } from "../../core/src/run/execution-ledger.js";
+import { persistRunContract } from "../../core/src/run/contract.js";
+import { RunResultStore } from "../../core/src/run/result-store.js";
+import { dataRoot, setDataDir } from "../../core/src/run/filesystem.js";
+import { withRuntimeScope, type RuntimeScope } from "../../core/src/run/runtime-scope.js";
+import type { ToolExecutionContext } from "../../core/src/tools/types.js";
 
 it.skipIf(!process.env.WORKBENCH_LMSTUDIO_REVIEW_PROBE)("compares literal source delivery with the actual 7B coverage reviewer", async () => {
   const temporary = mkdtempSync(path.join(tmpdir(), "agent-review-live-")), previous = dataRoot();

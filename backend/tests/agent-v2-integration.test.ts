@@ -1,13 +1,13 @@
 import { testModelGateway, testModelRegistry } from "./helpers/test-model-registry.js";
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { RunManager } from "../src/main/run/manager.js";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { initDb, closeDb } from "../src/main/persistence/db.js";
-import type { RunEvent } from "../src/shared/contracts.js";
+import { RunManager } from "../../core/src/run/manager.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { initDb, closeDb } from "../../core/src/persistence/db.js";
+import type { RunEvent } from "../../core/src/shared/contracts.js";
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { getRunContract } from "../src/main/run/contract.js";
-import { HarnessManager } from "../src/main/harness/harness-manager.js";
+import { getRunContract } from "../../core/src/run/contract.js";
+import { HarnessManager } from "../../core/src/harness/harness-manager.js";
 const workspaceFor = (dir: string) => { const root=path.join(dir,"workspace");mkdirSync(root,{recursive:true});const harness=new HarnessManager();harness.registerWorkspace(root);return harness; };
 
 describe("Unified Agent Loop v2 RunManager Integration", () => {

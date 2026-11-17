@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { validateCode, validateChat, sanitizePythonSource } from "../src/main/validators/responses.js";
-import { extractJsonFromText, normalizeResponse, parseProviderContent } from "../src/main/gateway/normalizer.js";
+import { validateCode, validateChat, sanitizePythonSource } from "../../core/src/validators/responses.js";
+import { extractJsonFromText, normalizeResponse, parseProviderContent } from "../../core/src/gateway/normalizer.js";
 
 describe("code response validation", () => {
   it("accepts a print-only CSV analysis", () => {

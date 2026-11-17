@@ -3,11 +3,11 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { planArtifactTests } from "../src/main/agent/artifact-test-plan.js";
-import { fileDigest } from "../src/main/harness/tools/edit-file.js";
-import { createRunDirectories, dataRoot, setDataDir } from "../src/main/run/filesystem.js";
-import type { AgentRequirement } from "../src/shared/contracts.js";
-import type { ToolExecutionContext } from "../src/main/tools/types.js";
+import { planArtifactTests } from "../../core/src/agent/artifact-test-plan.js";
+import { fileDigest } from "../../core/src/harness/tools/edit-file.js";
+import { createRunDirectories, dataRoot, setDataDir } from "../../core/src/run/filesystem.js";
+import type { AgentRequirement } from "../../core/src/shared/contracts.js";
+import type { ToolExecutionContext } from "../../core/src/tools/types.js";
 
 describe("Test planning for exported repairs",()=>{
   let root:string, previous:string, workspace:string, context:ToolExecutionContext;

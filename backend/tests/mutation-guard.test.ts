@@ -2,15 +2,15 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { mkdirSync, rmSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { tmpdir } from "node:os";
-import { MutationPolicyGuard } from "../src/main/harness/policy-guard.js";
-import { resolveSafe, PermissionError } from "../src/main/harness/path-guard.js";
-import { runCommand, validateCommandSafety } from "../src/main/harness/tools/run-command.js";
-import { writeFile } from "../src/main/harness/tools/write-file.js";
-import { deleteFile } from "../src/main/harness/tools/delete-file.js";
-import { HarnessManager } from "../src/main/harness/harness-manager.js";
-import { writeFileTool, deleteFileTool, runCommandTool } from "../src/main/tools/workspace-tools.js";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import type { ToolExecutionContext } from "../src/main/tools/types.js";
+import { MutationPolicyGuard } from "../../core/src/harness/policy-guard.js";
+import { resolveSafe, PermissionError } from "../../core/src/harness/path-guard.js";
+import { runCommand, validateCommandSafety } from "../../core/src/harness/tools/run-command.js";
+import { writeFile } from "../../core/src/harness/tools/write-file.js";
+import { deleteFile } from "../../core/src/harness/tools/delete-file.js";
+import { HarnessManager } from "../../core/src/harness/harness-manager.js";
+import { writeFileTool, deleteFileTool, runCommandTool } from "../../core/src/tools/workspace-tools.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import type { ToolExecutionContext } from "../../core/src/tools/types.js";
 
 describe("P0-06: Mutation Approvals and Containment Guard", () => {
   let tempDir: string;

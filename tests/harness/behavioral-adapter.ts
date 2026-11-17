@@ -3,7 +3,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { containedFile } from "../helpers/files.js";
 import type { FakeIpcRegistrar } from "../helpers/ipc-fake.js";
-import type { AttachmentReference } from "../../backend/src/shared/contracts.js";
+import type { AttachmentReference } from "../../core/src/shared/contracts.js";
 
 export function mediaType(name: string): string {
   const extension = path.extname(name).toLowerCase();

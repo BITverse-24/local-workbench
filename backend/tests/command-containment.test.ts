@@ -3,9 +3,9 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createServer } from 'node:http';
-import { runCommand } from '../src/main/harness/tools/run-command.js';
-import { runCommandTool } from '../src/main/tools/workspace-tools.js';
-import { MutationPolicyGuard } from '../src/main/harness/policy-guard.js';
+import { runCommand } from '../../core/src/harness/tools/run-command.js';
+import { runCommandTool } from '../../core/src/tools/workspace-tools.js';
+import { MutationPolicyGuard } from '../../core/src/harness/policy-guard.js';
 
 // No mocked launcher: test the actual OS boundary or refusal to start.
 describe('Actual command containment', () => {

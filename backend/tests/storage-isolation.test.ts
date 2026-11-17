@@ -4,14 +4,14 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import JSON5 from "json5";
 import { initializeModelRegistry, resolveRuntimeMode, resolveStoragePaths } from "../../electron/storage.js";
-import { closeDb, configurePersistence, initDb, resolveDbPath } from "../src/main/persistence/db.js";
-import { createChat, listChats } from "../src/main/persistence/chats.js";
-import { getSetting, setSetting } from "../src/main/persistence/settings-store.js";
-import { configureModels, loadProductionRegistryFromDb } from "../src/main/gateway/registry.js";
-import { dataRoot, setDataDir, writeRunFile } from "../src/main/run/filesystem.js";
+import { closeDb, configurePersistence, initDb, resolveDbPath } from "../../core/src/persistence/db.js";
+import { createChat, listChats } from "../../core/src/persistence/chats.js";
+import { getSetting, setSetting } from "../../core/src/persistence/settings-store.js";
+import { configureModels, loadProductionRegistryFromDb } from "../../core/src/gateway/registry.js";
+import { dataRoot, setDataDir, writeRunFile } from "../../core/src/run/filesystem.js";
 
 let root: string;
-const schemaPath = path.resolve("backend/src/main/persistence/schema.sql");
+const schemaPath = path.resolve("core/src/persistence/schema.sql");
 beforeEach(() => { root = mkdtempSync(path.join(tmpdir(), "workbench-storage-")); });
 afterEach(() => {
   closeDb();

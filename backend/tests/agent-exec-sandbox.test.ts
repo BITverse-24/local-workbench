@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { runSandboxedScript } from "../src/main/agent/exec/sandbox.js";
-import type { ReadFacade } from "../src/main/agent/exec/facade.js";
+import { runSandboxedScript } from "../../core/src/agent/exec/sandbox.js";
+import type { ReadFacade } from "../../core/src/agent/exec/facade.js";
 
 function createMockFacade(overrides: Partial<ReadFacade> = {}): ReadFacade {
   return {

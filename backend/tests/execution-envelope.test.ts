@@ -4,8 +4,8 @@ import {
   isCapabilityPermitted,
   isMutationPermitted,
   isCommandExecutionPermitted,
-} from "../src/main/run/envelope.js";
-import type { AttachmentReference } from "../src/shared/contracts.js";
+} from "../../core/src/run/envelope.js";
+import type { AttachmentReference } from "../../core/src/shared/contracts.js";
 
 describe("Execution Envelope Specification", () => {
   const dummyAttachment = (filename: string, mediaType = "text/plain"): AttachmentReference => ({

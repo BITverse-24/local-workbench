@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { defaultExecObserveState, nextObserveState, type ExecObserveState } from "../src/main/agent/exec/exec-policy.js";
+import { defaultExecObserveState, nextObserveState, type ExecObserveState } from "../../core/src/agent/exec/exec-policy.js";
 
 describe("Exec Policy State Transitions", () => {
   it("initializes with default state", () => {

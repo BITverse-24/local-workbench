@@ -8,7 +8,7 @@ import { parseArtifact } from "./checks/artifact-parser.js";
 import { evaluate, policyChecks } from "./evaluator.js";
 import { loadCorpus } from "../scenarios/corpus.js";
 import type { ExecutionRecord } from "../recorder.js";
-import type { RunEvent } from "../../backend/src/shared/contracts.js";
+import type { RunEvent } from "../../core/src/shared/contracts.js";
 import { judgeCheck } from "./checks/semantic-judge.js";
 import type { EffortProvider } from "../gremlin/provider.js";
 

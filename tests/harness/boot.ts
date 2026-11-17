@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { WorkerBootConfig } from "./protocol.js";
 import { FakeIpcRegistrar } from "../helpers/ipc-fake.js";
-import { ModelGateway } from "../../backend/src/main/gateway/model-gateway.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
 import { initBackend } from "../../backend/src/main/index.js";
 import { EventStore } from "./event-store.js";
 

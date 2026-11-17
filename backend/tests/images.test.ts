@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { analyzePdf, assertUploadableSize, prepareImage, rankPagesByVisualDensity } from "../src/main/run/images.js";
-import { validateVision, validationMessage } from "../src/main/validators/responses.js";
+import { analyzePdf, assertUploadableSize, prepareImage, rankPagesByVisualDensity } from "../../core/src/run/images.js";
+import { validateVision, validationMessage } from "../../core/src/validators/responses.js";
 
 describe("image upload prep", () => {
   it("passes small images through untouched", async () => {

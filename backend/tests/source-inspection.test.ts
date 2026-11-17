@@ -4,15 +4,15 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomUUID,createHash } from 'node:crypto';
 import { createCanvas,loadImage } from 'canvas';
-import { inspectSource,loadSourceInspections,requiresVisualInspection,inspectionGaps } from '../src/main/run/source-inspection.js';
-import { requestSourcePages,selectSourcePages,pendingSourcePages,expireSourcePageSelections } from '../src/main/run/source-page-selection.js';
-import { createRunDirectories,resolveRunPath,absoluteDataPath } from '../src/main/run/filesystem.js';
-import { withRuntimeScope } from '../src/main/run/runtime-scope.js';
-import { readFileTool } from '../src/main/tools/workspace-tools.js';
-import { ModelGateway } from '../src/main/gateway/model-gateway.js';
+import { inspectSource,loadSourceInspections,requiresVisualInspection,inspectionGaps } from '../../core/src/run/source-inspection.js';
+import { requestSourcePages,selectSourcePages,pendingSourcePages,expireSourcePageSelections } from '../../core/src/run/source-page-selection.js';
+import { createRunDirectories,resolveRunPath,absoluteDataPath } from '../../core/src/run/filesystem.js';
+import { withRuntimeScope } from '../../core/src/run/runtime-scope.js';
+import { readFileTool } from '../../core/src/tools/workspace-tools.js';
+import { ModelGateway } from '../../core/src/gateway/model-gateway.js';
 import { testModelRegistry } from './helpers/test-model-registry.js';
-import type { ToolExecutionContext } from '../src/main/tools/types.js';
-import { parsePageRange } from '../src/shared/source-pages.js';
+import type { ToolExecutionContext } from '../../core/src/tools/types.js';
+import { parsePageRange } from '../../core/src/shared/source-pages.js';
 
 const observed={sourceText:'TAG-A: CLASS 200',findings:[{findingId:'f1',title:'Visible rating plate',value:'CLASS 200',pageReferenceIds:['p1'],confidence:'high',evidence:'CLASS 200'}],pageReferences:[{id:'p1',page:1,text:'CLASS 200',location:'rating plate'}],warnings:[]};
 describe('Required visual source inspection',()=>{

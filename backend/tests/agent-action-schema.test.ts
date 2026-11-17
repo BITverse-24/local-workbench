@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { Validator } from "jsonschema";
-import { agentJSONResponseFormat, formatJSONToolMessages } from "../src/main/gateway/model-gateway.js";
-import type { AgentToolDefinition } from "../src/shared/contracts.js";
+import { agentJSONResponseFormat, formatJSONToolMessages } from "../../core/src/gateway/model-gateway.js";
+import type { AgentToolDefinition } from "../../core/src/shared/contracts.js";
 
 const tools:AgentToolDefinition[] = [
   {type:"function",function:{name:"read_file",description:"Read source",parameters:{type:"object",properties:{path:{type:"string"}},required:["path"],additionalProperties:false}}},

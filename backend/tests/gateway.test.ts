@@ -2,8 +2,8 @@ import { mkdirSync, rmSync, writeFileSync, mkdtempSync, readFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import type { ModelId, ModelRegistryEntry, VisionModelRequest } from "../src/shared/contracts.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import type { ModelId, ModelRegistryEntry, VisionModelRequest } from "../../core/src/shared/contracts.js";
 
 let dir = "";
 const RUN_ID = "00000000-0000-4000-8000-000000000002";

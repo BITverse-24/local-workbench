@@ -1,10 +1,10 @@
 import { expect, it, vi } from "vitest";
 import { Validator } from "jsonschema";
-import type { AgentTask } from "../src/shared/contracts.js";
-import { agentInterpretationFormat, agentScopeSources, agentSourceRequirementFormat, parseAgentSourceRequirements, parseTaskInterpretation } from "../src/main/agent/task-interpretation.js";
+import type { AgentTask } from "../../core/src/shared/contracts.js";
+import { agentInterpretationFormat, agentScopeSources, agentSourceRequirementFormat, parseAgentSourceRequirements, parseTaskInterpretation } from "../../core/src/agent/task-interpretation.js";
 
-import { reviewAgentInterpretation } from "../src/main/agent/requirement-scope.js";
-import type { ToolExecutionContext } from "../src/main/tools/types.js";
+import { reviewAgentInterpretation } from "../../core/src/agent/requirement-scope.js";
+import type { ToolExecutionContext } from "../../core/src/tools/types.js";
 
 const messageId="11111111-1111-4111-8111-111111111111",priorId="22222222-2222-4222-8222-222222222222",taskId="33333333-3333-4333-8333-333333333333";
 function task(text:string,prior?:string):AgentTask {

@@ -5,17 +5,17 @@ import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const fixtures = vi.hoisted(() => ({ exec: vi.fn(), isolated: false, python: "C:\\Python Only\\python3.exe" }));
-vi.mock("../src/main/tools/child-process.js", () => ({ executeProcess: fixtures.exec }));
-vi.mock("../src/main/tools/python-runtime.js", async () => {
-  const runtime = await vi.importActual<typeof import("../src/main/tools/python-runtime.js")>("../src/main/tools/python-runtime.js");
+vi.mock("../../core/src/tools/child-process.js", () => ({ executeProcess: fixtures.exec }));
+vi.mock("../../core/src/tools/python-runtime.js", async () => {
+  const runtime = await vi.importActual<typeof import("../../core/src/tools/python-runtime.js")>("../../core/src/tools/python-runtime.js");
   return { ...runtime, getPythonExecutable: () => fixtures.python,
     pythonLaunch: (python: string, dirs: any, script: string) => fixtures.isolated
       ? { command: "/usr/bin/bwrap", isolated: true, args: ["--unshare-all", "--", python, script], env: { ...runtime.directPythonEnvironment(python, dirs), PYTHONPATH: "/intermediate:/output", TMPDIR: "/output" } }
       : runtime.pythonLaunch(python, dirs, script) };
 });
-import { executePython } from "../src/main/tools/python.js";
-import { createRunDirectories, resolveRunPath, writeRunFile } from "../src/main/run/filesystem.js";
-import { withRuntimeScope } from "../src/main/run/runtime-scope.js";
+import { executePython } from "../../core/src/tools/python.js";
+import { createRunDirectories, resolveRunPath, writeRunFile } from "../../core/src/run/filesystem.js";
+import { withRuntimeScope } from "../../core/src/run/runtime-scope.js";
 
 const descriptor = Object.getOwnPropertyDescriptor(process, "platform")!;
 let root: string, runId: string;

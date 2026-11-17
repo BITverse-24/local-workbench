@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdirSync, writeFileSync, symlinkSync, rmSync, realpathSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { resolveSafe, PermissionError } from "../src/main/harness/path-guard.js";
+import { resolveSafe, PermissionError } from "../../core/src/harness/path-guard.js";
 
 describe("resolveSafe", () => {
   let root: string;

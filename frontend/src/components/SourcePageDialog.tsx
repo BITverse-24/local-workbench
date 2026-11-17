@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { parsePageRange } from '../../../backend/src/shared/source-pages.js';
+import { parsePageRange } from '../../../core/src/shared/source-pages.js';
 
 export default function SourcePageDialog({selection,onSelect,onCancel}:{selection:SourcePageSelection|null;onSelect:(pages:number[])=>Promise<void>;onCancel:()=>void}) {
   const [range,setRange]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);

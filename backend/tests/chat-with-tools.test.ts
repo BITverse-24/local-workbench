@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import type { AgentToolDefinition } from "../src/shared/contracts.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import type { AgentToolDefinition } from "../../core/src/shared/contracts.js";
 
 // Native protocol tests must not inherit the developer's local JSON profile.
 function nativeGateway(transport?: ConstructorParameters<typeof ModelGateway>[0]) {

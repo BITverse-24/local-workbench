@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { getAllAvailableTools, filterToolsForTurn } from "../src/main/router/tool-compositor.js";
-import { buildExecutionEnvelope } from "../src/main/run/envelope.js";
-import { ToolDispatcher } from "../src/main/agent/tool-dispatcher.js";
-import { countTokens, estimateToolTokens } from "../src/main/agent/context-manager.js";
-import type { AttachmentReference, CapabilityGroup } from "../src/shared/contracts.js";
+import { getAllAvailableTools, filterToolsForTurn } from "../../core/src/router/tool-compositor.js";
+import { buildExecutionEnvelope } from "../../core/src/run/envelope.js";
+import { ToolDispatcher } from "../../core/src/agent/tool-dispatcher.js";
+import { countTokens, estimateToolTokens } from "../../core/src/agent/context-manager.js";
+import type { AttachmentReference, CapabilityGroup } from "../../core/src/shared/contracts.js";
 
 describe("Phase 2 Benchmark: Context Budget & Schema Token Savings", () => {
   const driverModelId = "draft-qwen3";

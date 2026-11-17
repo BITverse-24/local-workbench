@@ -2,20 +2,20 @@ import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { countLMStudioPreparedRequest, lmStudioCountingInput } from "../src/main/gateway/lmstudio-token-counter.js";
-import { countLocalAgentRequest } from "../src/main/gateway/local-token-counter.js";
-import { formatMessagesForFallback } from "../src/main/gateway/model-gateway.js";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { addMessage } from "../src/main/persistence/messages.js";
-import { closeDb, getDb, initDb } from "../src/main/persistence/db.js";
-import { createRun } from "../src/main/run/store.js";
-import { persistRunContract } from "../src/main/run/contract.js";
-import { dataRoot, setDataDir } from "../src/main/run/filesystem.js";
-import { bindAgentTaskRun } from "../src/main/run/agent-task-store.js";
-import { bindAgentExecutionLedger, getExecutionLedger, initializeExecutionLedger } from "../src/main/run/execution-ledger.js";
-import { withRuntimeScope } from "../src/main/run/runtime-scope.js";
-import { preparedRequestDigest, saveAgentCountingVerification, type AgentCountingVerification } from "../src/main/gateway/agent-admission.js";
+import { countLMStudioPreparedRequest, lmStudioCountingInput } from "../../core/src/gateway/lmstudio-token-counter.js";
+import { countLocalAgentRequest } from "../../core/src/gateway/local-token-counter.js";
+import { formatMessagesForFallback } from "../../core/src/gateway/model-gateway.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { addMessage } from "../../core/src/persistence/messages.js";
+import { closeDb, getDb, initDb } from "../../core/src/persistence/db.js";
+import { createRun } from "../../core/src/run/store.js";
+import { persistRunContract } from "../../core/src/run/contract.js";
+import { dataRoot, setDataDir } from "../../core/src/run/filesystem.js";
+import { bindAgentTaskRun } from "../../core/src/run/agent-task-store.js";
+import { bindAgentExecutionLedger, getExecutionLedger, initializeExecutionLedger } from "../../core/src/run/execution-ledger.js";
+import { withRuntimeScope } from "../../core/src/run/runtime-scope.js";
+import { preparedRequestDigest, saveAgentCountingVerification, type AgentCountingVerification } from "../../core/src/gateway/agent-admission.js";
 
 describe("LM Studio prepared request conversion", () => {
   it("preserves tool arguments and result call IDs", () => {

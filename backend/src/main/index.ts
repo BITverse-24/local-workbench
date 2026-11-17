@@ -17,9 +17,9 @@ if (typeof (Promise as any).try !== "function") {
   };
 }
 
-import { setDataDir } from "./run/filesystem.js";
-import { configurePersistence, initDb, getDb } from "./persistence/db.js";
-import { configureModels } from "./gateway/registry.js";
+import { setDataDir } from "../../../core/src/run/filesystem.js";
+import { configurePersistence, initDb, getDb } from "../../../core/src/persistence/db.js";
+import { configureModels } from "../../../core/src/gateway/registry.js";
 import {
   registerChatHandlers,
   registerRunHandlers,
@@ -28,15 +28,15 @@ import {
   restoreSavedModelConfig,
 } from "./ipc/handlers.js";
 import type { IpcRegistrar } from "./ipc/handlers.js";
-import { RunManager } from "./run/manager.js";
-import { recoverInterruptedModeRuns } from "./run/recovery.js";
-import { reconcileInterruptedExecutions } from "./run/execution-ledger.js";
-import type { ModelGateway } from "./gateway/model-gateway.js";
-import type { RunEvent, ChatTitleEvent } from "../shared/contracts.js";
-import { HarnessManager, type WorkspaceEvent } from "./harness/harness-manager.js";
+import { RunManager } from "../../../core/src/run/manager.js";
+import { recoverInterruptedModeRuns } from "../../../core/src/run/recovery.js";
+import { reconcileInterruptedExecutions } from "../../../core/src/run/execution-ledger.js";
+import type { ModelGateway } from "../../../core/src/gateway/model-gateway.js";
+import type { RunEvent, ChatTitleEvent } from "../../../core/src/shared/contracts.js";
+import { HarnessManager, type WorkspaceEvent } from "../../../core/src/harness/harness-manager.js";
 import { registerKnowledgeBaseHandlers } from "./ipc/handlers.js";
-import { RAGService } from "./rag/rag-service.js";
-import { RAGGroundingProvider } from "./grounding/rag-grounding-provider.js";
+import { RAGService } from "../../../core/src/rag/rag-service.js";
+import { RAGGroundingProvider } from "../../../core/src/grounding/rag-grounding-provider.js";
 
 export { CHAT_CHANNELS, IPC_CHAT, type ChatChannel } from "./ipc/channels.js";
 export {
@@ -56,13 +56,13 @@ export {
   ONBOARDING_CHANNELS,
   type OnboardingChannel,
 } from "./ipc/channels.js";
-export { HarnessManager, type WorkspaceEvent } from "./harness/harness-manager.js";
-import { setHtmlRendererHooks, type HtmlPdfOptions } from "./run/html-renderer.js";
+export { HarnessManager, type WorkspaceEvent } from "../../../core/src/harness/harness-manager.js";
+import { setHtmlRendererHooks, type HtmlPdfOptions } from "../../../core/src/run/html-renderer.js";
 export { registerKnowledgeBaseHandlers } from "./ipc/handlers.js";
-export { setHtmlRendererHooks, type HtmlPdfOptions } from "./run/html-renderer.js";
+export { setHtmlRendererHooks, type HtmlPdfOptions } from "../../../core/src/run/html-renderer.js";
 export { registerOnboardingHandlers, restoreSavedModelConfig } from "./ipc/handlers.js";
-export { RAGService } from "./rag/rag-service.js";
-export { RAGGroundingProvider } from "./grounding/rag-grounding-provider.js";
+export { RAGService } from "../../../core/src/rag/rag-service.js";
+export { RAGGroundingProvider } from "../../../core/src/grounding/rag-grounding-provider.js";
 
 export interface BackendConfig {
   agentV3Preview?: boolean;

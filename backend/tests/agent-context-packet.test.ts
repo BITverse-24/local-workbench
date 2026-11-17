@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { Validator } from "jsonschema";
-import { conciseAgentTool } from "../src/main/agent/context-packet.js";
-import type { AgentToolDefinition } from "../src/shared/contracts.js";
+import { conciseAgentTool } from "../../core/src/agent/context-packet.js";
+import type { AgentToolDefinition } from "../../core/src/shared/contracts.js";
 
 it("compacts schema guidance without removing named fields, constraints, or data",()=>{
   const tool = {type:"function",function:{name:"example",description:"A short tool. More guidance.",parameters:{type:"object",properties:{

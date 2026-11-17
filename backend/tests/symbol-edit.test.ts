@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { bindSymbolEdit } from "../src/main/agent/symbol-edit.js";
-import type { AgentRepairSource } from "../src/main/agent/repair-proposal.js";
-import type { AgentToolCall } from "../src/shared/contracts.js";
+import { bindSymbolEdit } from "../../core/src/agent/symbol-edit.js";
+import type { AgentRepairSource } from "../../core/src/agent/repair-proposal.js";
+import type { AgentToolCall } from "../../core/src/shared/contracts.js";
 
 describe("symbol-edit", () => {
   const jsSourceText = `

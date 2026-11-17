@@ -2,20 +2,20 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { closeDb, getDb, initDb } from "../src/main/persistence/db.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { addMessage } from "../src/main/persistence/messages.js";
-import { createRun } from "../src/main/run/store.js";
-import { dataRoot, setDataDir } from "../src/main/run/filesystem.js";
-import { persistRunContract } from "../src/main/run/contract.js";
-import { bindAgentTaskRun } from "../src/main/run/agent-task-store.js";
+import { closeDb, getDb, initDb } from "../../core/src/persistence/db.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { addMessage } from "../../core/src/persistence/messages.js";
+import { createRun } from "../../core/src/run/store.js";
+import { dataRoot, setDataDir } from "../../core/src/run/filesystem.js";
+import { persistRunContract } from "../../core/src/run/contract.js";
+import { bindAgentTaskRun } from "../../core/src/run/agent-task-store.js";
 import {
   advanceAgentEscalation,
   bindAgentExecutionLedger,
   getExecutionLedger,
   initializeExecutionLedger
-} from "../src/main/run/execution-ledger.js";
-import { LADDER, nextEscalation, type StuckKind } from "../src/main/agent/escalation.js";
+} from "../../core/src/run/execution-ledger.js";
+import { LADDER, nextEscalation, type StuckKind } from "../../core/src/agent/escalation.js";
 
 let root: string, filename: string, chatId: string, previousDataRoot: string;
 let workspace: { root: string; registeredAt: string };

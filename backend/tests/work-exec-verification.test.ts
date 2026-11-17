@@ -2,17 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { initDb, closeDb, getDb } from "../src/main/persistence/db.js";
-import { setDataDir, createRunDirectories, writeRunFile, artifactRef, runRoot } from "../src/main/run/filesystem.js";
-import { createChat } from "../src/main/persistence/chats.js";
-import { createRun } from "../src/main/run/store.js";
-import { persistRunContract } from "../src/main/run/contract.js";
-import { validateWorkArtifacts } from "../src/main/run/work-orchestrator.js";
-import { runScriptVerification } from "../src/main/run/work-exec/work-sandbox.js";
-import { RunResultStore } from "../src/main/run/result-store.js";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import { withRuntimeScope } from "../src/main/run/runtime-scope.js";
-import type { RunContract, ArtifactAcceptanceCheck } from "../src/shared/contracts.js";
+import { initDb, closeDb, getDb } from "../../core/src/persistence/db.js";
+import { setDataDir, createRunDirectories, writeRunFile, artifactRef, runRoot } from "../../core/src/run/filesystem.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { createRun } from "../../core/src/run/store.js";
+import { persistRunContract } from "../../core/src/run/contract.js";
+import { validateWorkArtifacts } from "../../core/src/run/work-orchestrator.js";
+import { runScriptVerification } from "../../core/src/run/work-exec/work-sandbox.js";
+import { RunResultStore } from "../../core/src/run/result-store.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import { withRuntimeScope } from "../../core/src/run/runtime-scope.js";
+import type { RunContract, ArtifactAcceptanceCheck } from "../../core/src/shared/contracts.js";
 
 describe("Work Mode Code Mode: Script Verification", () => {
   let tempDir: string;

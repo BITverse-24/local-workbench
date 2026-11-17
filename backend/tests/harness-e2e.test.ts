@@ -1,6 +1,6 @@
 import { simulateCommandSandbox } from "./helpers/command-sandbox.js";
-vi.mock("../src/main/tools/child-process.js", async importOriginal => {
-  const actual = await importOriginal<typeof import("../src/main/tools/child-process.js")>();
+vi.mock("../../core/src/tools/child-process.js", async importOriginal => {
+  const actual = await importOriginal<typeof import("../../core/src/tools/child-process.js")>();
   return { ...actual, executeProcess: simulateCommandSandbox(actual.executeProcess) };
 });
 import { describe, it, expect, beforeEach, afterEach , vi } from "vitest";
@@ -14,10 +14,10 @@ import {
 } from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { HarnessManager } from "../src/main/harness/harness-manager.js";
-import { PermissionError } from "../src/main/harness/path-guard.js";
-import { buildHarnessSystemPrompt, formatTreeForPrompt } from "../src/main/harness/harness-prompt.js";
-import type { RunEvent, WorkspaceEvent } from "../src/shared/contracts.js";
+import { HarnessManager } from "../../core/src/harness/harness-manager.js";
+import { PermissionError } from "../../core/src/harness/path-guard.js";
+import { buildHarnessSystemPrompt, formatTreeForPrompt } from "../../core/src/harness/harness-prompt.js";
+import type { RunEvent, WorkspaceEvent } from "../../core/src/shared/contracts.js";
 
 describe("HARNESS.md End-to-End Acceptance Criteria Suite", () => {
   let workspaceRoot: string;

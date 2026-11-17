@@ -1,19 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildExecutionEnvelope } from "../src/main/run/envelope.js";
+import { buildExecutionEnvelope } from "../../core/src/run/envelope.js";
 import {
   CAPABILITY_GROUPS,
   requestCapabilityTool,
   getCapabilityForTool,
   getToolsForCapability,
-} from "../src/main/tools/capabilities.js";
+} from "../../core/src/tools/capabilities.js";
 import {
   getAllAvailableTools,
   filterToolsForTurn,
   composeToolsForEnvelope,
-} from "../src/main/router/tool-compositor.js";
-import { ToolDispatcher } from "../src/main/agent/tool-dispatcher.js";
-import type { ToolExecutionContext, AgentTool } from "../src/main/tools/types.js";
-import type { CapabilityGroup, ExecutionEnvelope, RunEvent } from "../src/shared/contracts.js";
+} from "../../core/src/router/tool-compositor.js";
+import { ToolDispatcher } from "../../core/src/agent/tool-dispatcher.js";
+import type { ToolExecutionContext, AgentTool } from "../../core/src/tools/types.js";
+import type { CapabilityGroup, ExecutionEnvelope, RunEvent } from "../../core/src/shared/contracts.js";
 
 describe("Dynamic Progressive Capability Dispatch (Phase 2)", () => {
   const dummyContext = (envelope: ExecutionEnvelope, emit?: (e: RunEvent) => void): ToolExecutionContext => ({

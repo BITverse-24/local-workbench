@@ -3,13 +3,13 @@ import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { prepareSources } from '../src/main/run/source-preparation.js';
-import { extractDocumentTool } from '../src/main/tools/specialist-tools.js';
-import { createRunDirectories, resolveRunPath } from '../src/main/run/filesystem.js';
-import { buildRegistryFromRows } from '../src/main/gateway/registry.js';
+import { prepareSources } from '../../core/src/run/source-preparation.js';
+import { extractDocumentTool } from '../../core/src/tools/specialist-tools.js';
+import { createRunDirectories, resolveRunPath } from '../../core/src/run/filesystem.js';
+import { buildRegistryFromRows } from '../../core/src/gateway/registry.js';
 
 const { parse } = vi.hoisted(() => ({ parse: vi.fn() }));
-vi.mock('../src/main/tools/file-worker.js', () => ({ parseFileIndependently: parse }));
+vi.mock('../../core/src/tools/file-worker.js', () => ({ parseFileIndependently: parse }));
 
 describe('Source evidence cache', () => {
   let root: string;

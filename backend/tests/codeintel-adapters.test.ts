@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { parseFileSync } from "../src/main/agent/symbol-index.js";
-import { checkBufferSyntax, validateProposalSyntax } from "../src/main/agent/codeintel/diagnostics.js";
-import { bindSymbolEdit } from "../src/main/agent/symbol-edit.js";
+import { parseFileSync } from "../../core/src/agent/symbol-index.js";
+import { checkBufferSyntax, validateProposalSyntax } from "../../core/src/agent/codeintel/diagnostics.js";
+import { bindSymbolEdit } from "../../core/src/agent/symbol-edit.js";
 
 const sha256 = (b: Buffer) => createHash("sha256").update(b).digest("hex");
 

@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createChat, deleteChat, getChat, listChats } from "../src/main/persistence/chats.js";
+import { createChat, deleteChat, getChat, listChats } from "../../core/src/persistence/chats.js";
 import {
   closeDb,
   getDb,
@@ -16,10 +16,10 @@ import {
   initDb,
   SETTING_DEFAULTS,
   SCHEMA_VERSION,
-} from "../src/main/persistence/db.js";
-import { addMessage, editMessage, listMessages } from "../src/main/persistence/messages.js";
-import { assertSafeRelativePath } from "../src/main/persistence/paths.js";
-import { getSetting, setSetting } from "../src/main/persistence/settings-store.js";
+} from "../../core/src/persistence/db.js";
+import { addMessage, editMessage, listMessages } from "../../core/src/persistence/messages.js";
+import { assertSafeRelativePath } from "../../core/src/persistence/paths.js";
+import { getSetting, setSetting } from "../../core/src/persistence/settings-store.js";
 
 const UUID4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

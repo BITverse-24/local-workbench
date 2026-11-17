@@ -4,19 +4,19 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, realpathSy
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { initDb, closeDb, getDb } from '../src/main/persistence/db.js';
-import { createChat, getChat, listChats, renameChat, fallbackChatTitle, claimChatTitle, applyGeneratedChatTitle } from '../src/main/persistence/chats.js';
+import { initDb, closeDb, getDb } from '../../core/src/persistence/db.js';
+import { createChat, getChat, listChats, renameChat, fallbackChatTitle, claimChatTitle, applyGeneratedChatTitle } from '../../core/src/persistence/chats.js';
 import { handleSendMessage } from '../src/main/ipc/handlers.js';
-import { ModelGateway } from '../src/main/gateway/model-gateway.js';
-import { RunManager } from '../src/main/run/manager.js';
-import { HarnessManager } from '../src/main/harness/harness-manager.js';
-import { getState } from '../src/main/run/store.js';
-import { absoluteDataPath, setDataDir, createRunDirectories } from '../src/main/run/filesystem.js';
-import { snapshotWorkspaceReferences, suggestWorkspacePaths, walkWorkspace } from '../src/main/harness/workspace-references.js';
-import { formatWorkspaceMention, parseWorkspaceMentions, workspaceMentionQuery } from '../src/shared/workspace-mentions.js';
+import { ModelGateway } from '../../core/src/gateway/model-gateway.js';
+import { RunManager } from '../../core/src/run/manager.js';
+import { HarnessManager } from '../../core/src/harness/harness-manager.js';
+import { getState } from '../../core/src/run/store.js';
+import { absoluteDataPath, setDataDir, createRunDirectories } from '../../core/src/run/filesystem.js';
+import { snapshotWorkspaceReferences, suggestWorkspacePaths, walkWorkspace } from '../../core/src/harness/workspace-references.js';
+import { formatWorkspaceMention, parseWorkspaceMentions, workspaceMentionQuery } from '../../core/src/shared/workspace-mentions.js';
 import { startRunSchema } from '../src/main/ipc/validators.js';
-import { prepareSources } from '../src/main/run/source-preparation.js';
-import type { ChatTitleEvent } from '../src/shared/contracts.js';
+import { prepareSources } from '../../core/src/run/source-preparation.js';
+import type { ChatTitleEvent } from '../../core/src/shared/contracts.js';
 
 let dir: string, root: string;
 beforeEach(() => {

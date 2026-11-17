@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { renderReadSignatures } from "../src/main/agent/exec/signatures.js";
-import { countTokens } from "../src/main/agent/context-manager.js";
+import { renderReadSignatures } from "../../core/src/agent/exec/signatures.js";
+import { countTokens } from "../../core/src/agent/context-manager.js";
 
 describe("Exec Signatures Generation", () => {
   it("generates base read signatures with small token footprint (< 220 tokens)", () => {

@@ -6,7 +6,7 @@ import {
   kbReindexSchema,
   kbQuerySchema,
 } from "./validators.js";
-import type { RAGService } from "../rag/rag-service.js";
+import type { RAGService } from "../../../../core/src/rag/rag-service.js";
 
 export function registerKnowledgeBaseHandlers(
   ipc: IpcRegistrar,

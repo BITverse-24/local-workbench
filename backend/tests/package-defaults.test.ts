@@ -8,7 +8,7 @@ import os from "node:os";
 const require = createRequire(import.meta.url);
 const { resetDevDefaults, appDataPath } = require("../../scripts/reset-dev-defaults.cjs");
 const roots: string[] = [];
-const schema = readFileSync(path.resolve("backend/src/main/persistence/schema.sql"), "utf8");
+const schema = readFileSync(path.resolve("core/src/persistence/schema.sql"), "utf8");
 
 function fixture() {
   const root = mkdtempSync(path.join(os.tmpdir(), "workbench-package-reset-"));

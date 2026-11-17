@@ -58,8 +58,8 @@ interface AttachmentReference {
   relativePath: string;
 }
 
-type VerificationCheck = import("../../backend/src/shared/contracts.js").VerificationCheck;
-type RunVerificationReport = import("../../backend/src/shared/contracts.js").RunVerificationReport;
+type VerificationCheck = import("../../core/src/shared/contracts.js").VerificationCheck;
+type RunVerificationReport = import("../../core/src/shared/contracts.js").RunVerificationReport;
 
 interface ArtifactRef {
   artifactId: string;
@@ -155,12 +155,12 @@ interface ModelProgressEvent {
   preview?: string;
 }
 
-type TaskProgressEvent = import("../../backend/src/shared/contracts.js").TaskProgressEvent;
+type TaskProgressEvent = import("../../core/src/shared/contracts.js").TaskProgressEvent;
 
-type RunSnapshot = import("../../backend/src/shared/contracts.js").RunSnapshot;
-type ExecutionMode = import("../../backend/src/shared/contracts.js").ExecutionMode;
-type SourcePageSelection = import("../../backend/src/shared/contracts.js").SourcePageSelection;
-type SourceInspection = import("../../backend/src/shared/contracts.js").SourceInspection;
+type RunSnapshot = import("../../core/src/shared/contracts.js").RunSnapshot;
+type ExecutionMode = import("../../core/src/shared/contracts.js").ExecutionMode;
+type SourcePageSelection = import("../../core/src/shared/contracts.js").SourcePageSelection;
+type SourceInspection = import("../../core/src/shared/contracts.js").SourceInspection;
 type RunEvent =
   | {type:"source_page_selection";runId:string;selection:SourcePageSelection}
   | {type:"source_inspection";runId:string;inspection:SourceInspection;stage:"text"|"visual"}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { indexSymbols } from "../src/main/agent/symbol-index.js";
+import { indexSymbols } from "../../core/src/agent/symbol-index.js";
 
 describe("symbol-index", () => {
   it("indexes JS functions, classes, methods, and variable functions", async () => {

@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { enforceSourceConditionalPreconditions, findingsTableAlignmentGaps, linkRecommendationsToSubjects, preserveExtractedAnnotations, preserveExtractedFindings, preserveMissingSubjectSections, reviewAttachedPython, reviewProposedPython, unchangedMarkedConditionGaps, unmarkedConditionalUpdateGaps } from "../src/main/agent/source-review.js";
-import { runRoot } from "../src/main/run/filesystem.js";
-import type { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import type { ModelId } from "../src/shared/contracts.js";
-import { withRuntimeScope } from "../src/main/run/runtime-scope.js";
+import { enforceSourceConditionalPreconditions, findingsTableAlignmentGaps, linkRecommendationsToSubjects, preserveExtractedAnnotations, preserveExtractedFindings, preserveMissingSubjectSections, reviewAttachedPython, reviewProposedPython, unchangedMarkedConditionGaps, unmarkedConditionalUpdateGaps } from "../../core/src/agent/source-review.js";
+import { runRoot } from "../../core/src/run/filesystem.js";
+import type { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import type { ModelId } from "../../core/src/shared/contracts.js";
+import { withRuntimeScope } from "../../core/src/run/runtime-scope.js";
 
 function reviewGateway(content: string) {
   return { chatWithTools: vi.fn(async () => ({ ok: true, value: { content, finishReason: "stop" } })) } as unknown as ModelGateway;

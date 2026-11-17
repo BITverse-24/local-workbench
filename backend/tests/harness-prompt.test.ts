@@ -3,7 +3,7 @@ import {
   buildHarnessSystemPrompt,
   HARNESS_TOOL_DEFINITIONS,
   formatTreeForPrompt,
-} from "../src/main/harness/harness-prompt.js";
+} from "../../core/src/harness/harness-prompt.js";
 
 describe("Harness Prompt & Tool Definitions", () => {
   it("formats directory tree cleanly with icons and sizes", () => {

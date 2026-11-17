@@ -18,7 +18,7 @@ import { appendFinding, findingFingerprint, confirmedChecks } from "./findings.j
 import { reproduceAndMinimize } from "./gremlin/reproducer.js";
 import { policyChecks, verdict } from "./evaluator/evaluator.js";
 import type { ExecutionRecord } from "./recorder.js";
-import type { RunEvent } from "../backend/src/shared/contracts.js";
+import type { RunEvent } from "../core/src/shared/contracts.js";
 import { canonicalRequest, ModelRelay } from "./harness/model-relay.js";
 import { transformScenario } from "./metamorphic.js";
 import { summarize, compareBenchmarks } from "./benchmark/benchmark.js";

@@ -16,7 +16,7 @@ describe.skipIf(process.platform !== "darwin" || !existsSync("/usr/bin/sandbox-e
     const file = path.join(box.workspace, "report.docx");
     writeFileSync(file, await Packer.toBuffer(new Document({ sections: [{ children: [new Paragraph("Measured pressure: 12.7 bar")] }] })));
     const bundle = path.join(box.root, "config", "reader.cjs");
-    buildSync({ stdin: { contents: `import {parseFileIndependently} from ${JSON.stringify(path.join(root, "backend/src/main/tools/file-worker.ts"))};
+    buildSync({ stdin: { contents: `import {parseFileIndependently} from ${JSON.stringify(path.join(root, "core/src/tools/file-worker.ts"))};
       import fs from 'node:fs';import assert from 'node:assert/strict';
       (async()=>{assert.equal(JSON.parse(fs.readFileSync(${JSON.stringify(path.join(root, "package.json"))},'utf8')).name,'local-workbench');
       assert.throws(()=>fs.readFileSync(${JSON.stringify(protectedFile)}));

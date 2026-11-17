@@ -1,5 +1,5 @@
-import { localInferenceScheduler } from "../../backend/src/main/gateway/inference-scheduler.js";
-import { currentRuntimeScope, assertRuntimeActive } from "../../backend/src/main/run/runtime-scope.js";
+import { localInferenceScheduler } from "../../core/src/gateway/inference-scheduler.js";
+import { currentRuntimeScope, assertRuntimeActive } from "../../core/src/run/runtime-scope.js";
 import { EmbeddingConfig } from "./types.js";
 
 interface EmbeddingRequest {

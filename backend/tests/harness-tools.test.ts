@@ -1,6 +1,6 @@
 import { simulateCommandSandbox } from "./helpers/command-sandbox.js";
-vi.mock("../src/main/tools/child-process.js", async importOriginal => {
-  const actual = await importOriginal<typeof import("../src/main/tools/child-process.js")>();
+vi.mock("../../core/src/tools/child-process.js", async importOriginal => {
+  const actual = await importOriginal<typeof import("../../core/src/tools/child-process.js")>();
   return { ...actual, executeProcess: simulateCommandSandbox(actual.executeProcess) };
 });
 import { describe, it, expect, beforeEach, afterEach , vi } from "vitest";
@@ -22,8 +22,8 @@ import {
   writeFile,
   deleteFile,
   runCommand,
-} from "../src/main/harness/tools/index.js";
-import { PermissionError } from "../src/main/harness/path-guard.js";
+} from "../../core/src/harness/tools/index.js";
+import { PermissionError } from "../../core/src/harness/path-guard.js";
 
 describe("Harness Tools", () => {
   let root: string;

@@ -5,9 +5,9 @@ vi.mock("node:fs", async () => {
   const fs = await vi.importActual<typeof import("node:fs")>("node:fs");
   return { ...fs, existsSync: (file: string) => fixtures.files.has(file), statSync: (file: string) => { if (!fixtures.files.has(file)) throw new Error("missing"); return { isFile: () => true }; }, accessSync: (file: string) => { if (!fixtures.files.has(file)) throw new Error("missing"); }, realpathSync: (file: string) => fixtures.aliases.get(file) ?? file, readdirSync: (file: string) => fixtures.directories.get(file) ?? fs.readdirSync(file) };
 });
-vi.mock("../src/main/tools/child-process.js", () => ({ executeProcess: fixtures.exec }));
-import { directPythonEnvironment, findBubblewrap, getPythonExecutable, probePythonIsolation, pythonLaunch } from "../src/main/tools/python-runtime.js";
-import { macosLibraryRoots } from "../src/main/tools/macos-sandbox.js";
+vi.mock("../../core/src/tools/child-process.js", () => ({ executeProcess: fixtures.exec }));
+import { directPythonEnvironment, findBubblewrap, getPythonExecutable, probePythonIsolation, pythonLaunch } from "../../core/src/tools/python-runtime.js";
+import { macosLibraryRoots } from "../../core/src/tools/macos-sandbox.js";
 
 const platformDescriptor = Object.getOwnPropertyDescriptor(process, "platform")!;
 const platform = (value: string) => Object.defineProperty(process, "platform", { configurable: true, value });

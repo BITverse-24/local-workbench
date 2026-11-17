@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { WorkerClient } from "../../../harness/client.js";
-import type { ModelRegistryEntry } from "../../../../backend/src/shared/contracts.js";
+import type { ModelRegistryEntry } from "../../../../core/src/shared/contracts.js";
 import { manifest, materialize } from "../sandbox.js";
 import type { RunObservation, TaskInstance } from "../task-spec.js";
 

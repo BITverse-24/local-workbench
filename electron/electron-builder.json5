@@ -19,7 +19,7 @@
   "files": [
     "frontend/dist/**/*",
     "electron/dist-electron/**/*",
-    "backend/src/main/persistence/schema.sql",
+    "core/src/persistence/schema.sql",
     "!**/node_modules/**/test/**",
     "!**/node_modules/**/tests/**",
     "!**/node_modules/**/__tests__/**",
@@ -29,7 +29,7 @@
   ],
   "extraResources": [
     {
-      "from": "backend/src/main/persistence/schema.sql",
+      "from": "core/src/persistence/schema.sql",
       "to": "backend/schema.sql"
     }
   ],

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdirSync, writeFileSync, rmSync, realpathSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { WorkspaceManager } from "../src/main/harness/workspace-manager.js";
+import { WorkspaceManager } from "../../core/src/harness/workspace-manager.js";
 
 describe("WorkspaceManager", () => {
   let tmp: string;

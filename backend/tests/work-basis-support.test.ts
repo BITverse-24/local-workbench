@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { basisSupported } from '../src/main/run/work-orchestrator.js';
+import { basisSupported } from '../../core/src/run/work-orchestrator.js';
 
 describe('acceptance basis support', () => {
   const request = 'Use columns for Valve ID, Equipment ID, observed setting, and decision. Use 2026-10-12 as the review date.';

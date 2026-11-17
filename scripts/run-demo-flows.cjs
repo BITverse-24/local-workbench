@@ -10,7 +10,7 @@ const electronPath = require("electron");
 const ROOT = path.resolve(__dirname, "..");
 try { require("dotenv").config({ path: path.join(ROOT, ".env") }); } catch {}
 const WORKER_BUNDLE = path.join(ROOT, "tests/.runtime/build/worker.cjs");
-const SCHEMA_PATH = path.join(ROOT, "backend/src/main/persistence/schema.sql");
+const SCHEMA_PATH = path.join(ROOT, "core/src/persistence/schema.sql");
 
 const useCloud = process.env.USE_OPENROUTER !== "0" && (
   process.env.USE_OPENROUTER === "1" || process.env.TEST_CLOUD_MODELS === "1" || process.argv.includes("--cloud")

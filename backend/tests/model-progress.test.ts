@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ModelGateway } from "../src/main/gateway/model-gateway.js";
-import type { ModelProgressEvent, ModelRegistryEntry } from "../src/shared/contracts.js";
+import { ModelGateway } from "../../core/src/gateway/model-gateway.js";
+import type { ModelProgressEvent, ModelRegistryEntry } from "../../core/src/shared/contracts.js";
 
 const model: ModelRegistryEntry = { id: "local", model: "local", runtime: "llama-server", baseUrl: "http://localhost:8080/v1", capabilities: ["text"], enabled: true, requestTimeoutMs: 1000, healthPath: "/models" };
 let dir = "";

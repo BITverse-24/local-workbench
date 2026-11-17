@@ -9,8 +9,8 @@ import {
   OLDER_TOOL_BUDGETS,
   TOOL_OBSERVATION_BUDGETS,
   type AgentMessage,
-} from "../src/main/agent/context-manager.js";
-import { formatMessagesForNativeTools } from "../src/main/gateway/model-gateway.js";
+} from "../../core/src/agent/context-manager.js";
+import { formatMessagesForNativeTools } from "../../core/src/gateway/model-gateway.js";
 
 describe("P0-01: Context Compaction & Deterministic Budgeting Specification", () => {
   // ── 1. Single-Line JSON (175,903 chars audit case) ──────────────────────────

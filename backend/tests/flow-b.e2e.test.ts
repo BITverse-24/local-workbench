@@ -1,14 +1,14 @@
 import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RunManager } from '../src/main/run/manager.js';
-import { createChat } from '../src/main/persistence/chats.js';
-import { closeDb, initDb } from '../src/main/persistence/db.js';
-import { resolveRunPath } from '../src/main/run/filesystem.js';
-import { parseFileIndependently } from '../src/main/tools/file-worker.js';
-import * as pythonRuntime from '../src/main/tools/python-runtime.js';
+import { RunManager } from '../../core/src/run/manager.js';
+import { createChat } from '../../core/src/persistence/chats.js';
+import { closeDb, initDb } from '../../core/src/persistence/db.js';
+import { resolveRunPath } from '../../core/src/run/filesystem.js';
+import { parseFileIndependently } from '../../core/src/tools/file-worker.js';
+import * as pythonRuntime from '../../core/src/tools/python-runtime.js';
 import { modeGateway, fixtureIntent } from './helpers/mode-gateway.js';
-import type { RunEvent } from '../src/shared/contracts.js';
+import type { RunEvent } from '../../core/src/shared/contracts.js';
 
 describe('Work computation and exports with real Python', () => {
 

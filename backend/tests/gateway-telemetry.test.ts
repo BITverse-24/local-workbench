@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseProviderUsage, resolveReasoningControl } from "../src/main/gateway/telemetry.js";
+import { parseProviderUsage, resolveReasoningControl } from "../../core/src/gateway/telemetry.js";
 
 describe("inference telemetry parsing and reasoning controls", () => {
   it("retains provider token counts and reasoning details", () => {

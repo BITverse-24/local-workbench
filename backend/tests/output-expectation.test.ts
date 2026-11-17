@@ -4,7 +4,7 @@ import {
   isInformationalInquiry,
   detectDeliverableExpectations,
   detectWorkspaceMutation,
-} from "../src/main/router/output-expectation.js";
+} from "../../core/src/router/output-expectation.js";
 
 describe("P0-05: Output Expectation & Chat vs File vs Artifact Routing", () => {
   describe("Specification Matrix Scenarios", () => {

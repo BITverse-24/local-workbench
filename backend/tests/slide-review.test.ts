@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { describe, it, expect, afterEach } from "vitest";
-import { buildContactSheets, reviewDeckWithVision } from "../src/main/run/slide-review.js";
-import { setDataDir, dataRoot } from "../src/main/run/filesystem.js";
+import { buildContactSheets, reviewDeckWithVision } from "../../core/src/run/slide-review.js";
+import { setDataDir, dataRoot } from "../../core/src/run/filesystem.js";
 
 async function makeDummySlidePng(label: string): Promise<Buffer> {
   const canvasMod = (await import("canvas")) as any;

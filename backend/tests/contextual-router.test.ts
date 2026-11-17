@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateAndNormalizeIntent, resolveSemanticIntent, extractReferencedFiles, inferAttachedPythonRepairFilename } from "../src/main/router/contextual-router.js";
+import { validateAndNormalizeIntent, resolveSemanticIntent, extractReferencedFiles, inferAttachedPythonRepairFilename } from "../../core/src/router/contextual-router.js";
 
 describe("Contextual Semantic Intent & Routing Engine", () => {
   it("retains explicit exclusions even when the classifier omits them", () => {

@@ -7,7 +7,7 @@ import {
   hasCommandTargetNoun,
   normalizeTokens,
   editDistance,
-} from "../src/main/router/intent-classifier.js";
+} from "../../core/src/router/intent-classifier.js";
 
 describe("Intelligent Intent Classifier", () => {
   it("routes file writing requests with directory context to harness", () => {

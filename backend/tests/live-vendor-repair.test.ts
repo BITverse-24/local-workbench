@@ -4,13 +4,13 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { buildRegistryFromRows, loadRegistry } from '../src/main/gateway/registry.js';
-import { ModelGateway } from '../src/main/gateway/model-gateway.js';
-import { closeDb, initDb } from '../src/main/persistence/db.js';
-import { createChat } from '../src/main/persistence/chats.js';
-import { RunManager } from '../src/main/run/manager.js';
-import { setDataDir, resolveRunPath, runRoot } from '../src/main/run/filesystem.js';
-import type { ModelConfigRow, RunEvent } from '../src/shared/contracts.js';
+import { buildRegistryFromRows, loadRegistry } from '../../core/src/gateway/registry.js';
+import { ModelGateway } from '../../core/src/gateway/model-gateway.js';
+import { closeDb, initDb } from '../../core/src/persistence/db.js';
+import { createChat } from '../../core/src/persistence/chats.js';
+import { RunManager } from '../../core/src/run/manager.js';
+import { setDataDir, resolveRunPath, runRoot } from '../../core/src/run/filesystem.js';
+import type { ModelConfigRow, RunEvent } from '../../core/src/shared/contracts.js';
 
 describe.skipIf(process.env.WORKBENCH_LIVE_TESTS !== '1')('Reported vendor parser repair with configured local model', () => {
   let temporary = '';

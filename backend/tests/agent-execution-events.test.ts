@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ToolDispatcher, formatToolCallSummary } from "../src/main/agent/tool-dispatcher.js";
-import type { AgentTool, ToolExecutionContext } from "../src/main/tools/types.js";
-import type { RunEvent } from "../src/shared/contracts.js";
+import { ToolDispatcher, formatToolCallSummary } from "../../core/src/agent/tool-dispatcher.js";
+import type { AgentTool, ToolExecutionContext } from "../../core/src/tools/types.js";
+import type { RunEvent } from "../../core/src/shared/contracts.js";
 
 describe("Agent Execution Timeline & Event Enrichment Suite", () => {
   it("formats human-readable tool call summaries correctly", () => {

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { formatPartialResult, type PartialResultEvidence } from "../src/main/run/partial-result.js";
-import type { TaskProgressEvent } from "../src/shared/contracts.js";
+import { formatPartialResult, type PartialResultEvidence } from "../../core/src/run/partial-result.js";
+import type { TaskProgressEvent } from "../../core/src/shared/contracts.js";
 
 const review = (status: TaskProgressEvent["status"], assessedChecks = 6): TaskProgressEvent => ({
   type: "task_progress", runId: "run", activityId: "review", stage: "post_execution_review", status,

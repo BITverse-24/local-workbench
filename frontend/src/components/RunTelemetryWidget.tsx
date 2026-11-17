@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useMemo, memo } from "react";
 import * as wb from "../lib/workbench";
-import { CONFIRMATION_TITLES } from "../../../backend/src/shared/confirmation-presentation.js";
+import { CONFIRMATION_TITLES } from "../../../core/src/shared/confirmation-presentation.js";
 
 type Props = {
   runEvents?: RunEvent[];

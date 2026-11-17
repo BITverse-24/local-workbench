@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createChat } from "../src/main/persistence/chats.js";
-import { initDb, closeDb, getDb } from "../src/main/persistence/db.js";
-import { createRun } from "../src/main/run/store.js";
-import { validateAndNormalizeIntent } from "../src/main/router/contextual-router.js";
-import { normalizeRunContract, persistRunContract, getRunContract, outputExpectationFromContract, evaluateRunContractCompletion, matchesContractDeliverable, type CompletionEvidence } from "../src/main/run/contract.js";
-import { MutationPolicyGuard } from "../src/main/harness/policy-guard.js";
+import { createChat } from "../../core/src/persistence/chats.js";
+import { initDb, closeDb, getDb } from "../../core/src/persistence/db.js";
+import { createRun } from "../../core/src/run/store.js";
+import { validateAndNormalizeIntent } from "../../core/src/router/contextual-router.js";
+import { normalizeRunContract, persistRunContract, getRunContract, outputExpectationFromContract, evaluateRunContractCompletion, matchesContractDeliverable, type CompletionEvidence } from "../../core/src/run/contract.js";
+import { MutationPolicyGuard } from "../../core/src/harness/policy-guard.js";
 
 describe("P1 canonical run contract", () => {
   let dir: string, runId: string;

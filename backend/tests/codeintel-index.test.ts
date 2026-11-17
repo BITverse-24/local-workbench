@@ -2,12 +2,12 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { parseFileSync } from "../src/main/agent/symbol-index.js";
-import { getWorkspaceCodeIndex, invalidateWorkspaceCodeIndex } from "../src/main/agent/codeintel/code-index.js";
-import { createReadFacade } from "../src/main/agent/exec/facade.js";
-import { runSandboxedScript } from "../src/main/agent/exec/sandbox.js";
-import { ToolDispatcher } from "../src/main/agent/tool-dispatcher.js";
-import { agentWorkspaceActions } from "../src/main/agent/workspace-actions.js";
+import { parseFileSync } from "../../core/src/agent/symbol-index.js";
+import { getWorkspaceCodeIndex, invalidateWorkspaceCodeIndex } from "../../core/src/agent/codeintel/code-index.js";
+import { createReadFacade } from "../../core/src/agent/exec/facade.js";
+import { runSandboxedScript } from "../../core/src/agent/exec/sandbox.js";
+import { ToolDispatcher } from "../../core/src/agent/tool-dispatcher.js";
+import { agentWorkspaceActions } from "../../core/src/agent/workspace-actions.js";
 
 const tempDirs: string[] = [];
 afterEach(() => {

@@ -7,8 +7,8 @@ import {
   ONBOARDING_CHANNELS,
 } from "../src/main/ipc/channels.js";
 import { initBackend } from "../src/main/index.js";
-import { closeDb, initDb } from "../src/main/persistence/db.js";
-import { sanitizeHost, buildRegistryFromRows, configureModels, loadRegistry } from "../src/main/gateway/registry.js";
+import { closeDb, initDb } from "../../core/src/persistence/db.js";
+import { sanitizeHost, buildRegistryFromRows, configureModels, loadRegistry } from "../../core/src/gateway/registry.js";
 import {
   handleGetOnboardingStatus,
   handleResetOnboarding,
@@ -16,12 +16,12 @@ import {
   handleTestModelEndpoint,
 } from "../src/main/ipc/onboarding-handlers.js";
 
-import { RunManager } from "../src/main/run/manager.js";
-import { RAGService } from "../src/main/rag/rag-service.js";
+import { RunManager } from "../../core/src/run/manager.js";
+import { RAGService } from "../../core/src/rag/rag-service.js";
 import type { MinimalIpcMain } from "../src/main/ipc/handlers.js";
-import type { ModelConfigRow } from "../src/shared/contracts.js";
+import type { ModelConfigRow } from "../../core/src/shared/contracts.js";
 import { getModelRoutes } from "../../frontend/src/lib/models.js";
-import { isAllowedLocalModelEndpoint, isAllowedLocalModelHost } from "../src/shared/local-network.js";
+import { isAllowedLocalModelEndpoint, isAllowedLocalModelHost } from "../../core/src/shared/local-network.js";
 
 class FakeIpcMain implements MinimalIpcMain {
   handlers = new Map<string, (event: unknown, ...args: unknown[]) => unknown>();

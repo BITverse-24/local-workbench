@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { Validator } from "jsonschema";
-import { bindAgentRepairProposal, MODULE_REPAIR_PROPOSAL_TOOL, REPAIR_PROPOSAL_TOOL } from "../src/main/agent/repair-proposal.js";
-import { agentJSONResponseFormat } from "../src/main/gateway/model-gateway.js";
+import { bindAgentRepairProposal, MODULE_REPAIR_PROPOSAL_TOOL, REPAIR_PROPOSAL_TOOL } from "../../core/src/agent/repair-proposal.js";
+import { agentJSONResponseFormat } from "../../core/src/gateway/model-gateway.js";
 
 const source={path:"src/storage.js",digest:"a".repeat(64),focusKey:"b".repeat(64),expanded:false};
 const proposal=(arguments_:Record<string,unknown>)=>({id:randomUUID(),name:"propose_repair",arguments:arguments_});

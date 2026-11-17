@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
-import { assessedCheckLabel, TASK_STAGE_LABELS } from "../../../backend/src/shared/task-progress.js";
-import { CONFIRMATION_TITLES } from "../../../backend/src/shared/confirmation-presentation.js";
+import { assessedCheckLabel, TASK_STAGE_LABELS } from "../../../core/src/shared/task-progress.js";
+import { CONFIRMATION_TITLES } from "../../../core/src/shared/confirmation-presentation.js";
 
 type Props = { events: RunEvent[] };
 

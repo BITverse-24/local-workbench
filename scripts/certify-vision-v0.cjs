@@ -48,9 +48,9 @@ buildSync({
     import { randomUUID } from 'node:crypto';
     import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
     import path from 'node:path';
-    import { ModelGateway } from './backend/src/main/gateway/model-gateway.ts';
-    import { extractDocumentTool } from './backend/src/main/tools/specialist-tools.ts';
-    import { createRunDirectories, resolveRunPath, setDataDir } from './backend/src/main/run/filesystem.ts';
+    import { ModelGateway } from './core/src/gateway/model-gateway.ts';
+    import { extractDocumentTool } from './core/src/tools/specialist-tools.ts';
+    import { createRunDirectories, resolveRunPath, setDataDir } from './core/src/run/filesystem.ts';
     const output = process.argv[2];
     setDataDir(path.join(output, 'data'));
     const registry = JSON.parse(readFileSync(path.join(process.cwd(), 'config/models.json'), 'utf8')).models;

@@ -8,7 +8,7 @@ const packagedMain = path.join(app, 'Contents/Resources/app.asar/electron/dist-e
 if (!fs.existsSync(path.join(app, 'Contents/Resources/app.asar'))) throw new Error('Build the macOS directory package first.');
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'workbench-package-check-'));
 const reader = path.join(temporary, 'reader.cjs');
-require('esbuild').buildSync({ entryPoints: ['backend/src/main/tools/file-worker.ts'], bundle: true, packages: 'external', platform: 'node', format: 'cjs', outfile: reader, define: { __filename: JSON.stringify(packagedMain) } });
+require('esbuild').buildSync({ entryPoints: ['core/src/tools/file-worker.ts'], bundle: true, packages: 'external', platform: 'node', format: 'cjs', outfile: reader, define: { __filename: JSON.stringify(packagedMain) } });
 const check = path.join(temporary, 'check.cjs');
 fs.writeFileSync(check, `
 const path=require('node:path'),fs=require('node:fs'),{createRequire}=require('node:module');
