@@ -1,42 +1,30 @@
-// Backend main entry — launch wiring (backend/src/main/index.ts).
-// Called once by the Electron main process after `app.whenReady()`:
-//
-//   import { initBackend } from "../../backend/src/main/index.js";
-//   app.whenReady().then(() => {
-//     initBackend(ipcMain, emit, { dataDir, modelsPath, schemaPath });
-//   });
+// Backend main entry — Electron IPC adapter over WorkbenchCore (backend/src/main/index.ts).
+// Called once by the Electron main process after `app.whenReady()`.
 //
 // This module never imports `electron` itself: `ipcMain` is passed in and only the
 // structural `IpcRegistrar` surface is used, so this file is unit-testable and
 // bundler-friendly.
 
-// Polyfill Promise.try for Node.js < 22 environments (Electron 30 is Node 20.16)
-if (typeof (Promise as any).try !== "function") {
-  (Promise as any).try = function <T>(fn: (...args: any[]) => T, ...args: any[]): Promise<T> {
-    return new Promise((resolve) => resolve(fn(...args)));
-  };
-}
-
-import { setDataDir } from "../../../core/src/run/filesystem.js";
-import { configurePersistence, initDb, getDb } from "../../../core/src/persistence/db.js";
-import { configureModels } from "../../../core/src/gateway/registry.js";
+import {
+  createWorkbenchCore,
+  type CoreConfig,
+  type WorkbenchCore,
+} from "../../../core/src/core.js";
 import {
   registerChatHandlers,
   registerRunHandlers,
   registerWorkspaceHandlers,
   registerOnboardingHandlers,
   restoreSavedModelConfig,
+  registerKnowledgeBaseHandlers,
 } from "./ipc/handlers.js";
 import type { IpcRegistrar } from "./ipc/handlers.js";
-import { RunManager } from "../../../core/src/run/manager.js";
-import { recoverInterruptedModeRuns } from "../../../core/src/run/recovery.js";
-import { reconcileInterruptedExecutions } from "../../../core/src/run/execution-ledger.js";
+import type { RunManager } from "../../../core/src/run/manager.js";
 import type { ModelGateway } from "../../../core/src/gateway/model-gateway.js";
 import type { RunEvent, ChatTitleEvent } from "../../../core/src/shared/contracts.js";
-import { HarnessManager, type WorkspaceEvent } from "../../../core/src/harness/harness-manager.js";
-import { registerKnowledgeBaseHandlers } from "./ipc/handlers.js";
-import { RAGService } from "../../../core/src/rag/rag-service.js";
-import { RAGGroundingProvider } from "../../../core/src/grounding/rag-grounding-provider.js";
+import type { HarnessManager, WorkspaceEvent } from "../../../core/src/harness/harness-manager.js";
+import type { RAGService } from "../../../core/src/rag/rag-service.js";
+import type { HtmlPdfOptions } from "../../../core/src/run/html-renderer.js";
 
 export { CHAT_CHANNELS, IPC_CHAT, type ChatChannel } from "./ipc/channels.js";
 export {
@@ -57,7 +45,6 @@ export {
   type OnboardingChannel,
 } from "./ipc/channels.js";
 export { HarnessManager, type WorkspaceEvent } from "../../../core/src/harness/harness-manager.js";
-import { setHtmlRendererHooks, type HtmlPdfOptions } from "../../../core/src/run/html-renderer.js";
 export { registerKnowledgeBaseHandlers } from "./ipc/handlers.js";
 export { setHtmlRendererHooks, type HtmlPdfOptions } from "../../../core/src/run/html-renderer.js";
 export { registerOnboardingHandlers, restoreSavedModelConfig } from "./ipc/handlers.js";
@@ -78,11 +65,12 @@ export interface BackendConfig {
 }
 
 export type BackendInstance = RunManager & {
+  core: WorkbenchCore;
   harness: HarnessManager;
   ragService: RAGService;
 };
 
-/** Open SQLite (idempotent migrate + seed) and register chat, run, and workspace IPC handlers. */
+/** Boot WorkbenchCore and bind all Chat, Run, Workspace, KB, and Onboarding IPC handlers. */
 export function initBackend(
   ipcMain: IpcRegistrar,
   emit?: (event: RunEvent) => void,
@@ -91,51 +79,34 @@ export function initBackend(
   gateway?: ModelGateway,
   emitChat?: (event: ChatTitleEvent) => void,
 ): BackendInstance {
-  if (config) {
-    setDataDir(config.dataDir);
-    configureModels({ modelsPath: config.modelsPath });
-    configurePersistence({ dataDir: config.dataDir, schemaPath: config.schemaPath });
-    if (config.renderHtmlToPdf) {
-      setHtmlRendererHooks({ renderHtmlToPdf: config.renderHtmlToPdf });
-    }
-  }
-  initDb();
-  reconcileInterruptedExecutions();
-  recoverInterruptedModeRuns();
+  const coreConfig: CoreConfig | undefined = config
+    ? {
+        ...config,
+        gateway,
+      }
+    : gateway
+      ? {
+          dataDir: "./data",
+          modelsPath: "./config/models.json",
+          schemaPath: "./core/src/persistence/schema.sql",
+          gateway,
+        }
+      : undefined;
+
+  const core = createWorkbenchCore(coreConfig);
+  if (emit) core.onRunEvent(emit);
+  if (emitWorkspace) core.onWorkspaceEvent(emitWorkspace);
+  if (emitChat) core.onChatTitleEvent(emitChat);
+
   registerChatHandlers(ipcMain, emitChat);
-  const manager = new RunManager(gateway, emit, emitChat, {
-    agentV3Preview: config?.agentV3Preview ?? true,
+  registerRunHandlers(ipcMain, core.manager);
+  registerWorkspaceHandlers(ipcMain, core.harness);
+  registerKnowledgeBaseHandlers(ipcMain, core.ragService);
+  registerOnboardingHandlers(ipcMain, core.manager, core.ragService, core.dataDir);
+
+  return Object.assign(core.manager, {
+    core,
+    harness: core.harness,
+    ragService: core.ragService,
   });
-  registerRunHandlers(ipcMain, manager);
-  const harness = new HarnessManager(event=>{manager.workspaceChanged();emitWorkspace?.(event);}, emit);
-  registerWorkspaceHandlers(ipcMain, harness);
-  manager.setHarness(harness);
-  try {
-    harness.restoreWorkspace();
-  } catch (err) {
-    console.warn("Failed to restore previous workspace on startup:", err);
-  }
-
-  const dataDir = config?.dataDir ?? "./data";
-  const ragService = new RAGService(dataDir, config?.embeddingConfig);
-  registerKnowledgeBaseHandlers(ipcMain, ragService);
-  const grounding = new RAGGroundingProvider(ragService);
-  manager.setGrounding(grounding);
-  manager.setRAGService(ragService);
-  void ragService.init().catch((err) => {
-    console.warn("Failed to initialize RAG subsystem on startup:", err);
-  });
-
-  registerOnboardingHandlers(ipcMain, manager, ragService, dataDir);
-  try {
-    const restored = restoreSavedModelConfig(manager, ragService);
-    if (restored) {
-      console.log("[backend] restored user-configured model endpoints from persistence");
-    }
-  } catch (err) {
-    console.warn("Failed to restore saved model config on startup:", err);
-  }
-
-  (manager as any).harness = harness;
-  return manager as BackendInstance;
 }

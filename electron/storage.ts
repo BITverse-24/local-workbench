@@ -1,7 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { resolveCoreStoragePaths, type CoreRuntimeMode } from "../core/src/storage.js";
 
-export type RuntimeMode = "development" | "preview" | "production";
+export type RuntimeMode = CoreRuntimeMode;
 
 export function resolveRuntimeMode(isPackaged: boolean, env: NodeJS.ProcessEnv): RuntimeMode {
   if (isPackaged) return "production";
@@ -15,21 +16,7 @@ export function resolveStoragePaths(options: {
   resourcesPath: string;
   env: NodeJS.ProcessEnv;
 }) {
-  const { mode, appDataPath, repoRoot, resourcesPath, env } = options;
-  // Set both Electron paths before readiness: Chromium can otherwise open the
-  // default shared profile before the backend starts.
-  const userDataPath = path.join(appDataPath, "local-workbench", mode);
-  // Keep existing development fixtures and CLI data in the repository. Preview
-  // and release must never restore them or the old shared Electron profile.
-  const dataDir = mode === "development"
-    ? path.join(repoRoot, "data")
-    : path.join(userDataPath, "data");
-  const modelsPath = mode === "development"
-    ? env.WORKBENCH_MODELS_PATH ?? path.join(repoRoot, "config", "models.json")
-    : path.join(dataDir, "models.json");
-  const schemaPath = mode === "production"
-    ? path.join(resourcesPath, "backend", "schema.sql")
-    : path.join(repoRoot, "backend", "src", "main", "persistence", "schema.sql");
+  const { userDataPath, dataDir, modelsPath, schemaPath } = resolveCoreStoragePaths(options);
   return { userDataPath, dataDir, modelsPath, schemaPath };
 }
 
